@@ -1,0 +1,160 @@
+import assert from 'node:assert/strict';
+import { spawn, execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const origin = 'http://127.0.0.1:4173';
+const chromeOptions = [process.env.CHROME_BIN, 'google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'].filter(Boolean);
+let chromeExecutable = null;
+for (const option of chromeOptions) {
+  try {
+    execFileSync('which', [option], { stdio: 'ignore' });
+    chromeExecutable = option;
+    break;
+  } catch {}
+}
+assert.ok(chromeExecutable, 'Chrome/Chromium is required for the browser smoke test');
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function until(fn, label, timeout = 20000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    try {
+      const output = await fn();
+      if (output) return output;
+    } catch {}
+    await sleep(250);
+  }
+  throw new Error('Timed out waiting for ' + label);
+}
+
+const profileDir = mkdtempSync(join(tmpdir(), 'csdev-chrome-'));
+const preview = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', '4173', '--strictPort'], { stdio: 'ignore' });
+let chrome;
+let socket;
+
+try {
+  await until(async () => {
+    const result = await fetch(origin + '/');
+    return result.status === 200;
+  }, 'Vite preview server');
+
+  chrome = spawn(chromeExecutable, [
+    '--headless=new',
+    '--no-sandbox',
+    '--disable-dev-shm-usage',
+    '--enable-unsafe-swiftshader',
+    '--no-first-run',
+    '--no-default-browser-check',
+    '--remote-debugging-port=0',
+    '--user-data-dir=' + profileDir,
+    'about:blank',
+  ], { stdio: 'ignore' });
+
+  const debugFile = join(profileDir, 'DevToolsActivePort');
+  await until(() => existsSync(debugFile), 'Chrome debugging port');
+  const port = Number(readFileSync(debugFile, 'utf8').split('\n')[0]);
+  const targetRes = await fetch('http://127.0.0.1:' + port + '/json/new?about:blank', { method: 'PUT' });
+  assert.equal(targetRes.status, 200, 'Chrome debugging target should open');
+  const target = await targetRes.json();
+
+  socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    socket.onopen = resolve;
+    socket.onerror = reject;
+  });
+
+  let idCounter = 0;
+  const pending = new Map();
+  socket.onmessage = (event) => {
+    const message = JSON.parse(event.data);
+    if (!message.id) return;
+    const item = pending.get(message.id);
+    if (!item) return;
+    pending.delete(message.id);
+    if (message.error) item.reject(new Error(message.error.message));
+    else item.resolve(message.result);
+  };
+  const send = (method, params = {}) => new Promise((resolve, reject) => {
+    const id = ++idCounter;
+    pending.set(id, { resolve, reject });
+    socket.send(JSON.stringify({ id, method, params }));
+  });
+
+  await send('Page.enable');
+  await send('Runtime.enable');
+  await send('Network.enable');
+
+  const readState = async () => {
+    const expression = '(' + (() => {
+      const h1 = document.querySelector('h1');
+      const links = [...document.querySelectorAll('nav a')].map((el) => el.getAttribute('href'));
+      return {
+        title: document.title,
+        h1: h1?.textContent?.replace(/\s+/g, ' ').trim() || '',
+        url: location.pathname,
+        viewport: window.innerWidth,
+        pageWidth: document.documentElement.scrollWidth,
+        links,
+        form: !!document.querySelector('#contact form'),
+        emailInput: !!document.querySelector('input[type="email"]'),
+        sendButton: !!document.querySelector('#contact button[type="submit"]'),
+        canvasCount: document.querySelectorAll('canvas').length,
+        serviceItems: document.querySelectorAll('article').length,
+      };
+    }).toString() + ')()';
+    const result = await send('Runtime.evaluate', { expression, returnByValue: true });
+    if (result.exceptionDetails) throw new Error('Browser JavaScript exception');
+    return result.result.value;
+  };
+
+  const cases = [
+    { name: 'desktop-home', path: '/', width: 1365, height: 850, title: 'Custom Android Apps, Flutter & Web Development | CS Dev Studio', heading: /Custom Android Apps/ },
+    { name: 'mobile-home', path: '/', width: 390, height: 844, title: 'Custom Android Apps, Flutter & Web Development | CS Dev Studio', heading: /Custom Android Apps/ },
+    { name: 'mobile-services', path: '/services', width: 390, height: 844, title: 'Android, Flutter & Web Development Services | CS Dev Studio', heading: /Development Services/ },
+    { name: 'mobile-portfolio', path: '/portfolio', width: 390, height: 844, title: 'App & Website Development Projects | CS Dev Studio', heading: /Project Work/ },
+  ];
+
+  mkdirSync('artifacts/screenshots', { recursive: true });
+  for (const item of cases) {
+    await send('Emulation.setDeviceMetricsOverride', {
+      width: item.width,
+      height: item.height,
+      deviceScaleFactor: 1,
+      mobile: item.width <= 500,
+    });
+    const navigation = await send('Page.navigate', { url: origin + item.path });
+    assert.ok(!navigation.errorText, item.name + ' navigation failed: ' + navigation.errorText);
+
+    const state = await until(async () => {
+      const value = await readState();
+      return value && item.heading.test(value.h1) ? value : false;
+    }, item.name + ' content render');
+
+    assert.equal(state.title, item.title, item.name + ': incorrect SEO title');
+    assert.equal(state.url, item.path, item.name + ': incorrect route');
+    assert.ok(state.pageWidth <= state.viewport + 2, item.name + ': horizontal page overflow ' + state.pageWidth + ' > ' + state.viewport);
+    assert.ok(state.links.includes('/services'), item.name + ': services navigation link missing');
+    assert.ok(state.links.includes('/portfolio'), item.name + ': portfolio navigation link missing');
+    assert.ok(state.links.includes('/#contact'), item.name + ': contact navigation link missing');
+
+    if (item.path === '/') {
+      assert.ok(state.form && state.emailInput && state.sendButton, item.name + ': contact form fields missing');
+      assert.ok(state.canvasCount >= 1, item.name + ': 3D robot canvas missing');
+    } else {
+      assert.ok(state.serviceItems >= 3, item.name + ': expected project/service cards');
+    }
+
+    await sleep(500);
+    const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    writeFileSync('artifacts/screenshots/' + item.name + '.png', Buffer.from(shot.data, 'base64'));
+    console.log('PASS ' + item.name + ': title, render, links, viewport and key components');
+  }
+  console.log('Browser smoke tests passed: ' + cases.length + ' desktop/mobile route scenarios.');
+} finally {
+  try { socket?.close(); } catch {}
+  try { chrome?.kill('SIGTERM'); } catch {}
+  try { preview.kill('SIGTERM'); } catch {}
+  try { rmSync(profileDir, { recursive: true, force: true }); } catch {}
+}
