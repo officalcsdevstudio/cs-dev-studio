@@ -35,6 +35,33 @@ const projects = [
   },
 ];
 
+const dairySevaScreens = [
+  {
+    title: 'Splash screen',
+    image: '/projects/dairy-seva/splash.webp',
+    alt: 'Dairy Seva introductory splash screen with bilingual branding and a dairy illustration',
+    description: 'Branded introduction',
+  },
+  {
+    title: 'Daily deliveries',
+    image: '/projects/dairy-seva/dashboard.webp',
+    alt: 'Dairy Seva sample daily milk delivery dashboard showing quantities and customer entries',
+    description: 'Milk totals and morning/evening records',
+  },
+  {
+    title: 'Billing overview',
+    image: '/projects/dairy-seva/billing.webp',
+    alt: 'Dairy Seva sample billing list with sent, pending and overdue bill indicators',
+    description: 'Period summary and billing states',
+  },
+  {
+    title: 'Itemized invoice',
+    image: '/projects/dairy-seva/invoice.webp',
+    alt: 'Dairy Seva sample invoice listing milk, charges, discount, total due and UPI instructions',
+    description: 'Bill breakdown and UPI guidance',
+  },
+];
+
 export default function AllProjects() {
   return (
     <motion.main
@@ -51,7 +78,7 @@ export default function AllProjects() {
           Explore selected project overviews in Android app development, Flutter interfaces and responsive website design.
         </p>
         <p className="text-gray-400 text-sm mt-3">
-          These are high-level project overviews. Verified screenshots and measurable outcomes can be added when available.
+          The Dairy Seva example screens below use sample data. Other projects remain high-level overviews until their original assets and outcomes are verified.
         </p>
       </header>
 
@@ -84,6 +111,27 @@ export default function AllProjects() {
             </div>
           </article>
         ))}
+      </section>
+
+      <section className="mt-14" aria-labelledby="dairy-seva-gallery-title">
+        <div className="max-w-3xl mb-7">
+          <h2 id="dairy-seva-gallery-title" className="text-3xl font-bold text-white mb-3">Dairy Seva — App Screens</h2>
+          <p className="text-gray-300">Four screens from the project: introduction, milk delivery dashboard, customer billing and an itemized invoice. Tap a screenshot to open its image.</p>
+          <p className="text-gray-400 text-sm mt-2">Illustrative sample data; amounts, names and UPI ID shown here are not evidence of live customer transactions or completed payments.</p>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+          {dairySevaScreens.map((screen) => (
+            <figure key={screen.image} className="bg-white/5 border border-white/10 rounded-xl overflow-hidden flex flex-col">
+              <a href={screen.image} target="_blank" rel="noopener noreferrer" className="flex-1 p-3 sm:p-4 bg-slate-950/30 flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
+                <img src={screen.image} alt={screen.alt} width="220" height="476" loading="lazy" decoding="async" className="w-full max-w-[220px] h-auto object-contain rounded-md" />
+              </a>
+              <figcaption className="p-3 sm:p-4 border-t border-white/10">
+                <h3 className="font-semibold text-white text-sm sm:text-base">{screen.title}</h3>
+                <p className="text-gray-400 text-xs sm:text-sm mt-1">{screen.description}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       </section>
 
       <section className="mt-16 max-w-3xl">
