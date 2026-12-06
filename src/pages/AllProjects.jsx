@@ -34,9 +34,17 @@ const projects = [
   {
     title: 'AT Solar',
     category: 'Mobile App & Website Project',
-    summary: 'A project overview of the AT Solar mobile application and website design for a solar-energy business.',
-    focus: 'Mobile application experience, responsive website design and clear presentation of solar services.',
-    tech: ['React', 'HTML/CSS', 'Tailwind CSS'],
+    summary: 'The owner-supplied AT Solar app screens show sign-in, a visual solar-energy dashboard, energy reporting, a device list and account/support settings. Website screenshots will be documented separately when supplied.',
+    focus: 'PV, house load, grid and storage visualization, energy report navigation, devices and account tools.',
+    tech: ['Mobile App', 'Solar Energy UI', 'Energy Reporting'],
+    screenWalkthrough: [
+      { name: 'Sign-in', detail: 'AT Solar branded login with email/phone and password fields.' },
+      { name: '3D energy dashboard', detail: 'Solar-roof house visual with PV, grid, house load, storage and daily energy tiles.' },
+      { name: 'Energy report', detail: 'Day/Month/Year/Total navigation and energy/revenue summary tiles.' },
+      { name: 'Device management', detail: 'Device browsing/search page with an empty-state message in the supplied capture.' },
+      { name: 'Profile and support', detail: 'Account, language, AI Assistant, WhatsApp Support and other menu entries.' },
+    ],
+    evidenceNote: 'Device number and email are redacted in these gallery copies. The displayed 0 W and 0.00 kWh are screenshot values, not proof of live generation or telemetry. Website images are not yet included.',
     gradient: 'from-amber-500 to-orange-500',
   },
 ];
@@ -89,6 +97,39 @@ const weatherAliveScreens = [
   },
 ];
 
+const atSolarScreens = [
+  {
+    title: 'App sign-in',
+    image: '/projects/at-solar/login.webp',
+    alt: 'AT Solar mobile login screen with email or phone number and password fields',
+    description: 'Branded sign-in flow',
+  },
+  {
+    title: '3D solar dashboard',
+    image: '/projects/at-solar/dashboard.webp',
+    alt: 'AT Solar energy dashboard showing a solar roof illustration, PV, house load, grid, battery storage and sample zero readings with the device ID hidden',
+    description: 'PV, grid, load and storage overview',
+  },
+  {
+    title: 'Energy report',
+    image: '/projects/at-solar/energy-report.webp',
+    alt: 'AT Solar energy report screen with day, month, year, total and zero-value energy and revenue tiles',
+    description: 'Period views and energy totals',
+  },
+  {
+    title: 'Devices',
+    image: '/projects/at-solar/devices.webp',
+    alt: 'AT Solar device list screen showing a search bar and no-data state',
+    description: 'Searchable device page',
+  },
+  {
+    title: 'Account and support',
+    image: '/projects/at-solar/profile.webp',
+    alt: 'AT Solar profile screen with the email hidden and account, message, assistant and WhatsApp support options',
+    description: 'Account and support navigation',
+  },
+];
+
 export default function AllProjects() {
   return (
     <motion.main
@@ -105,7 +146,7 @@ export default function AllProjects() {
           Explore selected project overviews in Android app development, Flutter interfaces and responsive website design.
         </p>
         <p className="text-gray-400 text-sm mt-3">
-          Dairy Seva screenshots use sample data. Weather Alive 3D has three owner-supplied screen previews below. AT Solar remains a high-level overview until its original assets are supplied.
+          Dairy Seva screenshots use sample data. Weather Alive 3D has three owner-supplied previews. AT Solar has five owner-supplied app previews with identifying information hidden; its website screens are still pending.
         </p>
       </header>
 
@@ -169,6 +210,27 @@ export default function AllProjects() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
           {weatherAliveScreens.map((screen) => (
+            <figure key={screen.image} className="bg-white/5 border border-white/10 rounded-xl overflow-hidden flex flex-col">
+              <a href={screen.image} target="_blank" rel="noopener noreferrer" className="flex-1 p-3 sm:p-4 bg-slate-950/30 flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
+                <img src={screen.image} alt={screen.alt} width="220" height="490" loading="lazy" decoding="async" className="w-full max-w-[220px] h-auto object-contain rounded-md" />
+              </a>
+              <figcaption className="p-3 sm:p-4 border-t border-white/10">
+                <h3 className="font-semibold text-white text-sm sm:text-base">{screen.title}</h3>
+                <p className="text-gray-400 text-xs sm:text-sm mt-1">{screen.description}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-14" aria-labelledby="at-solar-gallery-title">
+        <div className="max-w-3xl mb-7">
+          <h2 id="at-solar-gallery-title" className="text-3xl font-bold text-white mb-3">AT Solar — Mobile App Screens</h2>
+          <p className="text-gray-300">Five supplied app screenshots: sign-in, 3D solar dashboard, energy report, devices and account settings. Tap a screenshot to open the image.</p>
+          <p className="text-gray-400 text-sm mt-2">Device ID and account email are hidden for privacy. Dashboard and report screenshots show zero readings; these are not evidence of live solar output. Website screenshots will be added separately.</p>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
+          {atSolarScreens.map((screen) => (
             <figure key={screen.image} className="bg-white/5 border border-white/10 rounded-xl overflow-hidden flex flex-col">
               <a href={screen.image} target="_blank" rel="noopener noreferrer" className="flex-1 p-3 sm:p-4 bg-slate-950/30 flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
                 <img src={screen.image} alt={screen.alt} width="220" height="490" loading="lazy" decoding="async" className="w-full max-w-[220px] h-auto object-contain rounded-md" />
