@@ -190,6 +190,25 @@ try {
       const galleryShot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
       writeFileSync('artifacts/screenshots/' + item.name + '-gallery.png', Buffer.from(galleryShot.data, 'base64'));
       console.log('PASS ' + item.name + ': four Dairy Seva images loaded and gallery captured');
+      await send('Runtime.evaluate', {
+        expression: 'document.getElementById("weather-alive-gallery-title")?.scrollIntoView({block:"start"})',
+      });
+      const weatherGallery = await until(async () => {
+        const result = await send('Runtime.evaluate', {
+          expression: `(() => {
+            const images = [...document.querySelectorAll('section[aria-labelledby="weather-alive-gallery-title"] img')];
+            return { count: images.length, loaded: images.filter((img) => img.complete && img.naturalWidth > 0 && img.naturalHeight > 0).length };
+          })()`,
+          returnByValue: true,
+        });
+        const state = result.result.value;
+        return state?.count === 3 && state.loaded === 3 ? state : false;
+      }, item.name + ' Weather Alive 3D screenshot loading');
+      assert.equal(weatherGallery.loaded, 3, item.name + ': all three weather gallery images should load');
+      await sleep(500);
+      const weatherGalleryShot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+      writeFileSync('artifacts/screenshots/' + item.name + '-weather-gallery.png', Buffer.from(weatherGalleryShot.data, 'base64'));
+      console.log('PASS ' + item.name + ': three Weather Alive 3D images loaded and gallery captured');
     }
     // Retake the desktop hero after model/environment assets have more time
     // to load. Compare both frames before calling the 3D visual test complete.

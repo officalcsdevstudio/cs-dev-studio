@@ -28,7 +28,7 @@ const projects = [
       { name: 'Daytime weather scene', detail: 'Fatehabad temperature display, clouds, sun, tree, sheep and three daily forecast cards in a 3D landscape.' },
       { name: 'Home-screen widget', detail: 'Android home screen showing the compact weather scene, moon/stars, temperature and a three-day forecast.' },
     ],
-    evidenceNote: 'Three screenshots document appearance only; they do not independently verify weather data accuracy, animation playback or storm/snow support. Original gallery image uploads are pending.',
+    evidenceNote: 'Three screenshots document appearance only; they do not independently verify weather data accuracy, animation playback or storm/snow support. Original images are displayed in the gallery below.',
     gradient: 'from-purple-600 to-indigo-500',
   },
   {
@@ -68,6 +68,27 @@ const dairySevaScreens = [
   },
 ];
 
+const weatherAliveScreens = [
+  {
+    title: 'Splash screen',
+    image: '/projects/weather-alive-3d/splash.webp',
+    alt: 'Weather Alive 3D splash screen with sunny sky, landscape and app branding',
+    description: 'Branded app introduction',
+  },
+  {
+    title: 'Daytime 3D weather',
+    image: '/projects/weather-alive-3d/daytime.webp',
+    alt: 'Weather Alive 3D daytime weather scene for Fatehabad with tree, sheep, sun and three-day forecast',
+    description: '3D landscape and temperature forecast',
+  },
+  {
+    title: 'Android home widget',
+    image: '/projects/weather-alive-3d/night-widget.webp',
+    alt: 'Weather Alive 3D weather widget placed on Android home screen with a night sky, temperature and forecast',
+    description: 'Home-screen weather widget',
+  },
+];
+
 export default function AllProjects() {
   return (
     <motion.main
@@ -84,7 +105,7 @@ export default function AllProjects() {
           Explore selected project overviews in Android app development, Flutter interfaces and responsive website design.
         </p>
         <p className="text-gray-400 text-sm mt-3">
-          Dairy Seva screenshots below use sample data. Weather Alive 3D now has an owner-supplied screen walkthrough; its original gallery images still need to be added. AT Solar remains a high-level overview until assets are supplied.
+          Dairy Seva screenshots use sample data. Weather Alive 3D has three owner-supplied screen previews below. AT Solar remains a high-level overview until its original assets are supplied.
         </p>
       </header>
 
@@ -130,6 +151,27 @@ export default function AllProjects() {
             <figure key={screen.image} className="bg-white/5 border border-white/10 rounded-xl overflow-hidden flex flex-col">
               <a href={screen.image} target="_blank" rel="noopener noreferrer" className="flex-1 p-3 sm:p-4 bg-slate-950/30 flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
                 <img src={screen.image} alt={screen.alt} width="220" height="476" loading="lazy" decoding="async" className="w-full max-w-[220px] h-auto object-contain rounded-md" />
+              </a>
+              <figcaption className="p-3 sm:p-4 border-t border-white/10">
+                <h3 className="font-semibold text-white text-sm sm:text-base">{screen.title}</h3>
+                <p className="text-gray-400 text-xs sm:text-sm mt-1">{screen.description}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-14" aria-labelledby="weather-alive-gallery-title">
+        <div className="max-w-3xl mb-7">
+          <h2 id="weather-alive-gallery-title" className="text-3xl font-bold text-white mb-3">Weather Alive 3D — App &amp; Widget Screens</h2>
+          <p className="text-gray-300">Three owner-supplied previews: app introduction, daytime 3D weather scene, and Android home-screen widget. Tap a screenshot to open its image.</p>
+          <p className="text-gray-400 text-sm mt-2">Static screenshots illustrate visual design; live weather accuracy, animation behavior, and additional weather conditions are not independently verified here.</p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          {weatherAliveScreens.map((screen) => (
+            <figure key={screen.image} className="bg-white/5 border border-white/10 rounded-xl overflow-hidden flex flex-col">
+              <a href={screen.image} target="_blank" rel="noopener noreferrer" className="flex-1 p-3 sm:p-4 bg-slate-950/30 flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
+                <img src={screen.image} alt={screen.alt} width="220" height="490" loading="lazy" decoding="async" className="w-full max-w-[220px] h-auto object-contain rounded-md" />
               </a>
               <figcaption className="p-3 sm:p-4 border-t border-white/10">
                 <h3 className="font-semibold text-white text-sm sm:text-base">{screen.title}</h3>
