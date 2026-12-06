@@ -5,45 +5,47 @@ const BASE_URL = 'https://www.csdevstudio.com';
 
 const pages = {
   '/': {
-    title: 'Custom Android App & Website Development | CS Dev Studio India',
-    description: 'CS Dev Studio builds custom Android apps, Flutter applications, responsive websites and interactive 3D web experiences. Discuss your software project with our India-based studio.',
+    title: 'Custom Android Apps, Flutter & Web Development | CS Dev Studio',
+    description: 'CS Dev Studio creates custom Android apps, Flutter applications, responsive business websites and interactive 3D web experiences. Explore our services and projects.',
   },
   '/services': {
-    title: 'Android App, Flutter & Web Development Services | CS Dev Studio',
-    description: 'Explore CS Dev Studio services: native Android apps, Flutter development, responsive web applications, interactive 3D websites and cloud integration.',
+    title: 'Android, Flutter & Web Development Services | CS Dev Studio',
+    description: 'Explore CS Dev Studio services for native Android apps, Flutter development, responsive websites, 3D web experiences and backend integration.',
   },
   '/portfolio': {
-    title: 'Android App & Website Development Portfolio | CS Dev Studio',
-    description: 'See CS Dev Studio software projects and case studies, including mobile applications, web experiences and product design work.',
+    title: 'App & Website Development Projects | CS Dev Studio',
+    description: 'Explore selected CS Dev Studio projects covering Android applications, Flutter weather experiences and responsive web development.',
   },
 };
 
-// Update route metadata for this client-rendered app. For the strongest SEO,
-// consider prerendering these routes so crawlers see unique HTML immediately.
+function setMeta(selector, kind, key, content) {
+  let element = document.querySelector(selector);
+  if (!element) {
+    element = document.createElement('meta');
+    element.setAttribute(kind, key);
+    document.head.appendChild(element);
+  }
+  element.setAttribute('content', content);
+}
+
+// Keeps metadata consistent during client-side navigation. Initial direct
+// requests receive their own metadata through the multi-page Vite HTML build.
 export default function RouteSEO() {
   const { pathname } = useLocation();
-
   useEffect(() => {
-    const normalizedPath = pathname.replace(/\/$/, '') || '/';
-    const page = pages[normalizedPath] || pages['/'];
-    const url = BASE_URL + (normalizedPath === '/' ? '/' : normalizedPath);
+    const path = pathname.replace(/\/$/, '') || '/';
+    const page = pages[path] || {
+      title: 'Page Not Found | CS Dev Studio',
+      description: 'This page could not be found. Explore CS Dev Studio services and projects.',
+    };
+    const canonicalUrl = BASE_URL + (path === '/' ? '/' : path);
 
     document.title = page.title;
-
-    const setMeta = (selector, attribute, value) => {
-      let meta = document.querySelector(selector);
-      if (!meta) {
-        meta = document.createElement('meta');
-        meta.setAttribute(attribute, selector.startsWith('meta[property') ? selector.match(/"([^"]+)"/)[1] : selector.match(/"([^"]+)"/)[1]);
-        document.head.appendChild(meta);
-      }
-      meta.setAttribute('content', value);
-    };
-
-    setMeta('meta[name="description"]', 'name', page.description);
-    setMeta('meta[property="og:title"]', 'property', page.title);
-    setMeta('meta[property="og:description"]', 'property', page.description);
-    setMeta('meta[property="og:url"]', 'property', url);
+    setMeta('meta[name="description"]', 'name', 'description', page.description);
+    setMeta('meta[property="og:title"]', 'property', 'og:title', page.title);
+    setMeta('meta[property="og:description"]', 'property', 'og:description', page.description);
+    setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+    setMeta('meta[name="robots"]', 'name', 'robots', pages[path] ? 'index, follow' : 'noindex, follow');
 
     let canonical = document.querySelector('link[rel="canonical"]');
     if (!canonical) {
@@ -51,7 +53,7 @@ export default function RouteSEO() {
       canonical.rel = 'canonical';
       document.head.appendChild(canonical);
     }
-    canonical.href = url;
+    canonical.href = canonicalUrl;
   }, [pathname]);
 
   return null;
