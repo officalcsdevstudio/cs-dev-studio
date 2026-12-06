@@ -5,9 +5,16 @@ const projects = [
   {
     title: 'Dairy Seva',
     category: 'Android App Project',
-    summary: 'An overview of a dairy delivery and customer-management application covering recurring subscriptions, delivery tracking and billing workflows.',
-    focus: 'Subscription management, customer experience and delivery operations.',
+    summary: 'Dairy Seva is a dairy delivery and billing app concept. The supplied app screens show per-customer milk delivery entries, bill status, itemized invoices and UPI payment guidance.',
+    focus: 'Morning/evening milk delivery records, customer balances and bill preparation.',
     tech: ['Kotlin', 'Firebase', 'Android SDK', 'MVVM'],
+    screenWalkthrough: [
+      { name: 'App introduction', detail: 'Dairy Seva branding and a bilingual splash screen.' },
+      { name: 'Daily deliveries', detail: 'Daily milk total, cow/buffalo/goat breakdown, customer entries and morning/evening selection.' },
+      { name: 'Billing overview', detail: 'Billing-period summary with sent, pending and overdue bill states.' },
+      { name: 'Itemized bill', detail: 'Milk quantity and rate lines, charges, discount, total due and UPI payment instructions.' },
+    ],
+    evidenceNote: 'Screens use sample data and a placeholder payment ID; no live payment or business outcome is implied.',
     gradient: 'from-blue-600 to-cyan-500',
   },
   {
@@ -58,6 +65,19 @@ export default function AllProjects() {
             <div className="p-6 flex-1 flex flex-col gap-5">
               <p className="text-gray-300 text-sm leading-relaxed">{project.summary}</p>
               <p className="text-gray-400 text-sm"><span className="text-white font-semibold">Project focus: </span>{project.focus}</p>
+              {project.screenWalkthrough && (
+                <div className="border-t border-white/10 pt-4">
+                  <h3 className="text-sm font-bold text-cyan-200 mb-3">Screens documented</h3>
+                  <ul className="space-y-2 text-sm text-gray-300">
+                    {project.screenWalkthrough.map((screen) => (
+                      <li key={screen.name}>
+                        <span className="font-semibold text-white">{screen.name}: </span>{screen.detail}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-xs text-gray-400 mt-3">{project.evidenceNote}</p>
+                </div>
+              )}
               <div className="flex flex-wrap gap-2 mt-auto" aria-label="Technologies">
                 {project.tech.map((tech) => <span key={tech} className="text-xs font-semibold text-cyan-200 bg-cyan-500/10 px-3 py-1.5 rounded-full border border-cyan-500/20">{tech}</span>)}
               </div>
