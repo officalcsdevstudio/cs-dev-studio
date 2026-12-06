@@ -3,6 +3,7 @@ name: Verify website build
 on:
   push:
     branches:
+      - main
       - seo-foundation-2026-12-06
   pull_request:
     branches:
