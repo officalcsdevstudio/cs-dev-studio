@@ -77,10 +77,17 @@ const ContactSection = () => {
         text: 'Thank you! Your message was submitted. We will get back to you soon.'
       });
       setFormData({ name: '', email: '', service: '', message: '' });
-    } catch {
+    } catch (error) {
+      // Preserve the provider error for diagnosis; do not log the visitor's message.
+      const errorCode = Number.isInteger(error?.status) ? error.status : null;
+      console.error('Contact form send failed', {
+        status: errorCode,
+        reason: error?.text || error?.message || 'Unknown error'
+      });
       setStatusMessage({
         type: 'error',
-        text: 'We could not submit your message. Please try again, or email us directly.'
+        sendingFailed: true,
+        text: `Your message was not sent${errorCode ? ` (error ${errorCode})` : ''}. Please use the email option below. Your details have been kept in the form.`
       });
     } finally {
       setIsSending(false);
@@ -211,6 +218,15 @@ const ContactSection = () => {
               }`}>
                 {statusMessage.text}
               </div>
+            )}
+
+            {statusMessage.sendingFailed && (
+              <a
+                href={`mailto:offical.csdevstudio@gmail.com?subject=${encodeURIComponent(`Project enquiry: ${formData.service || 'General Inquiry'}`)}&body=${encodeURIComponent(`Name: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\nService: ${formData.service || 'General Inquiry'}\n\n${formData.message.trim()}`)}`}
+                className="block w-full text-center rounded-xl border border-cyan-400/40 px-5 py-3 text-cyan-300 font-semibold hover:bg-cyan-400/10"
+              >
+                Open your email app with this message →
+              </a>
             )}
 
             <button 
