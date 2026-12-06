@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
+import RouteSEO from './components/RouteSEO';
 import AllServices from './pages/AllServices';
 import AllProjects from './pages/AllProjects';
 import { Canvas } from '@react-three/fiber';
@@ -20,6 +21,7 @@ export default function App() {
     <Router>
       <div className="bg-slate-950 min-h-screen text-white font-sans selection:bg-cyan-500 selection:text-white overflow-x-hidden relative">
         <GlobalBackground />
+        <RouteSEO />
         <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />
