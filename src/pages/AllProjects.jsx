@@ -19,10 +19,16 @@ const projects = [
   },
   {
     title: 'Weather Alive 3D',
-    category: 'Weather App Project',
-    summary: 'A weather-focused application overview combining API-driven forecasts with animated 3D scenes and a visual mobile interface.',
-    focus: 'Weather data, cross-platform UI and animated visual states.',
+    category: '3D Weather App & Home Widget',
+    summary: 'Owner-supplied screens show a branded weather experience, a miniature 3D landscape with temperature and a three-day forecast, and a weather widget placed on an Android home screen.',
+    focus: '3D weather scene design, city temperature display, forecast cards and home-screen widget layout.',
     tech: ['Flutter', 'Dart', 'Blender 3D', 'REST APIs'],
+    screenWalkthrough: [
+      { name: 'Brand introduction', detail: 'Weather Alive 3D splash screen with the tagline “Live Weather. Living World.”' },
+      { name: 'Daytime weather scene', detail: 'Fatehabad temperature display, clouds, sun, tree, sheep and three daily forecast cards in a 3D landscape.' },
+      { name: 'Home-screen widget', detail: 'Android home screen showing the compact weather scene, moon/stars, temperature and a three-day forecast.' },
+    ],
+    evidenceNote: 'Three screenshots document appearance only; they do not independently verify weather data accuracy, animation playback or storm/snow support. Original gallery image uploads are pending.',
     gradient: 'from-purple-600 to-indigo-500',
   },
   {
@@ -78,7 +84,7 @@ export default function AllProjects() {
           Explore selected project overviews in Android app development, Flutter interfaces and responsive website design.
         </p>
         <p className="text-gray-400 text-sm mt-3">
-          The Dairy Seva example screens below use sample data. Other projects remain high-level overviews until their original assets and outcomes are verified.
+          Dairy Seva screenshots below use sample data. Weather Alive 3D now has an owner-supplied screen walkthrough; its original gallery images still need to be added. AT Solar remains a high-level overview until assets are supplied.
         </p>
       </header>
 
