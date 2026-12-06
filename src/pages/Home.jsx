@@ -250,9 +250,9 @@ export default function Home() {
   ];
 
   const projects = [
-    { title: "Apna Doodh", category: "Android App", tech: ["Kotlin", "Firebase", "UI/UX"], desc: "A comprehensive home dairy delivery management system featuring custom monthly plans and seamless navigation.", gradient: "from-blue-600 to-cyan-500" },
-    { title: "3D Weather Pro", category: "Cross-Platform", tech: ["Flutter", "3D Assets", "REST API"], desc: "Modern weather application integrating real-time data with interactive 3D animated character assets.", gradient: "from-purple-600 to-indigo-500" },
-    { title: "AT Solar Landing", category: "Web Platform", tech: ["HTML/CSS", "React", "WebView"], desc: "Clean, conversion-focused digital presence designed specifically for a modern solar business venture.", gradient: "from-amber-500 to-orange-500" }
+    { title: "Dairy Seva", category: "Android App", tech: ["Kotlin", "Firebase", "UI/UX"], desc: "A comprehensive home dairy delivery management system featuring custom monthly plans and seamless navigation.", gradient: "from-blue-600 to-cyan-500" },
+    { title: "Weather Alive 3D", category: "Cross-Platform", tech: ["Flutter", "3D Assets", "REST API"], desc: "Modern weather application integrating real-time data with interactive 3D animated character assets.", gradient: "from-purple-600 to-indigo-500" },
+    { title: "AT Solar", category: "Mobile App & Website", tech: ["HTML/CSS", "React", "WebView"], desc: "AT Solar application and responsive website design for a solar-energy business, with a focus on clear information and mobile-friendly user experience.", gradient: "from-amber-500 to-orange-500" }
   ];
 
   return (
