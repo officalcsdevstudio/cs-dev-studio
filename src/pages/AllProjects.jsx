@@ -11,7 +11,7 @@ const projects = [
     gradient: 'from-blue-600 to-cyan-500',
   },
   {
-    title: '3D Weather Pro',
+    title: 'Weather Alive 3D',
     category: 'Weather App Project',
     summary: 'A weather-focused application overview combining API-driven forecasts with animated 3D scenes and a visual mobile interface.',
     focus: 'Weather data, cross-platform UI and animated visual states.',
@@ -19,10 +19,10 @@ const projects = [
     gradient: 'from-purple-600 to-indigo-500',
   },
   {
-    title: 'AT Solar Landing',
-    category: 'Website Project',
-    summary: 'A responsive landing-page project overview for a solar-energy business, designed to present services clearly and encourage enquiries.',
-    focus: 'Responsive layout, content hierarchy and contact conversion.',
+    title: 'AT Solar',
+    category: 'Mobile App & Website Project',
+    summary: 'A project overview of the AT Solar mobile application and website design for a solar-energy business.',
+    focus: 'Mobile application experience, responsive website design and clear presentation of solar services.',
     tech: ['React', 'HTML/CSS', 'Tailwind CSS'],
     gradient: 'from-amber-500 to-orange-500',
   },
