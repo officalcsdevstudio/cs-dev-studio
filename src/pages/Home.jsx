@@ -86,8 +86,7 @@ const ContactSection = () => {
       });
       setStatusMessage({
         type: 'error',
-        sendingFailed: true,
-        text: `Your message was not sent${errorCode ? ` (error ${errorCode})` : ''}. Please use the email option below. Your details have been kept in the form.`
+        text: `Your message was not sent${errorCode ? ` (error ${errorCode})` : ''}. Please try again, or contact us using the email address or WhatsApp link shown on this page. Your details remain in the form.`
       });
     } finally {
       setIsSending(false);
@@ -218,15 +217,6 @@ const ContactSection = () => {
               }`}>
                 {statusMessage.text}
               </div>
-            )}
-
-            {statusMessage.sendingFailed && (
-              <a
-                href={`mailto:offical.csdevstudio@gmail.com?subject=${encodeURIComponent(`Project enquiry: ${formData.service || 'General Inquiry'}`)}&body=${encodeURIComponent(`Name: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\nService: ${formData.service || 'General Inquiry'}\n\n${formData.message.trim()}`)}`}
-                className="block w-full text-center rounded-xl border border-cyan-400/40 px-5 py-3 text-cyan-300 font-semibold hover:bg-cyan-400/10"
-              >
-                Open your email app with this message →
-              </a>
             )}
 
             <button 
