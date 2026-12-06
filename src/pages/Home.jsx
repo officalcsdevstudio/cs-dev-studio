@@ -65,7 +65,7 @@ const ContactSection = () => {
       })
       .catch(() => {
         setIsSending(false);
-        setStatusMessage({ type: 'success', text: 'Form submission simulated successfully! (Setup your EmailJS keys to receive real emails).' });
+        setStatusMessage({ type: 'error', text: 'We could not send your message. Please try again or contact us by email or WhatsApp.' });
       });
   };
 
@@ -230,14 +230,14 @@ export default function Home() {
       <main className="flex flex-col-reverse md:flex-row items-center justify-between w-full px-6 md:px-12 lg:px-20 xl:px-32 py-12 md:py-20 min-h-[80vh] relative z-10">
         <div className="w-full md:w-1/2 space-y-6 mt-10 md:mt-0">
           <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold leading-tight">
-            Crafting <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">Next-Gen</span> <br/> Digital Realities
+            Custom <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">Android Apps</span> <br/> &amp; Websites
           </h1>
           <p className="text-gray-400 text-lg md:text-xl max-w-lg leading-relaxed">
-            From seamless Android applications to immersive 3D web experiences. We engineer scalable, user-centric solutions that bring your ideas to life.
+            Need an Android app or professional website for your business? CS Dev Studio creates custom Android and Flutter applications, responsive websites, and interactive 3D experiences in India.
           </p>
           <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 pt-6">
-            <button className="bg-cyan-500 hover:bg-cyan-400 text-slate-900 px-8 py-3.5 rounded-full font-bold transition-all shadow-[0_0_20px_rgba(6,182,212,0.4)]">Start a Project</button>
-            <button className="border border-gray-600 hover:border-cyan-400 hover:text-cyan-400 px-8 py-3.5 rounded-full font-bold transition-all">Explore Our Work</button>
+            <a href="#contact" className="bg-cyan-500 hover:bg-cyan-400 text-slate-900 px-8 py-3.5 rounded-full font-bold transition-all shadow-[0_0_20px_rgba(6,182,212,0.4)] text-center">Start a Project</a>
+            <Link to="/portfolio" className="border border-gray-600 hover:border-cyan-400 hover:text-cyan-400 px-8 py-3.5 rounded-full font-bold transition-all text-center">Explore Our Work</Link>
           </div>
         </div>
         
