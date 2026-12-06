@@ -4,24 +4,24 @@ import { Link } from 'react-router-dom';
 const projects = [
   {
     title: 'Apna Doodh',
-    category: 'Android App Concept',
-    summary: 'A dairy delivery and customer-management application concept covering recurring subscriptions, delivery tracking and billing workflows.',
+    category: 'Android App Project',
+    summary: 'An overview of a dairy delivery and customer-management application covering recurring subscriptions, delivery tracking and billing workflows.',
     focus: 'Subscription management, customer experience and delivery operations.',
     tech: ['Kotlin', 'Firebase', 'Android SDK', 'MVVM'],
     gradient: 'from-blue-600 to-cyan-500',
   },
   {
     title: '3D Weather Pro',
-    category: 'Weather App Concept',
-    summary: 'A weather experience combining API-driven forecasts with animated 3D scenes and a visual mobile interface.',
+    category: 'Weather App Project',
+    summary: 'A weather-focused application overview combining API-driven forecasts with animated 3D scenes and a visual mobile interface.',
     focus: 'Weather data, cross-platform UI and animated visual states.',
     tech: ['Flutter', 'Dart', 'Blender 3D', 'REST APIs'],
     gradient: 'from-purple-600 to-indigo-500',
   },
   {
     title: 'AT Solar Landing',
-    category: 'Website Concept',
-    summary: 'A responsive landing-page concept for a solar-energy business, designed to present services clearly and encourage enquiries.',
+    category: 'Website Project',
+    summary: 'A responsive landing-page project overview for a solar-energy business, designed to present services clearly and encourage enquiries.',
     focus: 'Responsive layout, content hierarchy and contact conversion.',
     tech: ['React', 'HTML/CSS', 'Tailwind CSS'],
     gradient: 'from-amber-500 to-orange-500',
@@ -44,7 +44,7 @@ export default function AllProjects() {
           Explore selected project overviews in Android app development, Flutter interfaces and responsive website design.
         </p>
         <p className="text-gray-400 text-sm mt-3">
-          These are high-level project examples, not independently verified client case studies or published performance results.
+          These are high-level project overviews. Verified screenshots and measurable outcomes can be added when available.
         </p>
       </header>
 
