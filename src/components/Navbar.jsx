@@ -1,20 +1,28 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import AIChatbot from './AIChatbot';
 
 export default function Navbar() {
   const location = useLocation();
-  const navigate = useNavigate();
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     if (location.pathname !== '/' || !location.hash) return;
     const id = decodeURIComponent(location.hash.slice(1));
-    const frame = window.requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    const scrollToTarget = () => {
+      const target = document.getElementById(id);
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth' });
+      return true;
+    };
+    if (scrollToTarget()) return;
+    // The homepage is code-split, so its Contact section might render later.
+    const observer = new MutationObserver(() => {
+      if (scrollToTarget()) observer.disconnect();
     });
-    return () => window.cancelAnimationFrame(frame);
+    observer.observe(document.getElementById('root'), { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, [location.pathname, location.hash]);
 
   const handleHomeClick = (event) => {
