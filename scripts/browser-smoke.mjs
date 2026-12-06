@@ -228,6 +228,25 @@ try {
       const solarGalleryShot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
       writeFileSync('artifacts/screenshots/' + item.name + '-at-solar-gallery.png', Buffer.from(solarGalleryShot.data, 'base64'));
       console.log('PASS ' + item.name + ': five AT Solar images loaded and gallery captured');
+      await send('Runtime.evaluate', {
+        expression: 'document.getElementById("at-solar-website-gallery-title")?.scrollIntoView({block:"start"})',
+      });
+      const websiteGallery = await until(async () => {
+        const result = await send('Runtime.evaluate', {
+          expression: `(() => {
+            const images = [...document.querySelectorAll('section[aria-labelledby="at-solar-website-gallery-title"] img')];
+            return { count: images.length, loaded: images.filter((img) => img.complete && img.naturalWidth > 0 && img.naturalHeight > 0).length };
+          })()`,
+          returnByValue: true,
+        });
+        const state = result.result.value;
+        return state?.count === 2 && state.loaded === 2 ? state : false;
+      }, item.name + ' AT Solar website screenshot loading');
+      assert.equal(websiteGallery.loaded, 2, item.name + ': both website screenshots should load');
+      await sleep(500);
+      const websiteShot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+      writeFileSync('artifacts/screenshots/' + item.name + '-at-solar-website-gallery.png', Buffer.from(websiteShot.data, 'base64'));
+      console.log('PASS ' + item.name + ': two AT Solar website images loaded and gallery captured');
     }
     // Retake the desktop hero after model/environment assets have more time
     // to load. Compare both frames before calling the 3D visual test complete.

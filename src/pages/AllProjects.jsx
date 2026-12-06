@@ -34,17 +34,19 @@ const projects = [
   {
     title: 'AT Solar',
     category: 'Mobile App & Website Project',
-    summary: 'The owner-supplied AT Solar app screens show sign-in, a visual solar-energy dashboard, energy reporting, a device list and account/support settings. Website screenshots will be documented separately when supplied.',
-    focus: 'PV, house load, grid and storage visualization, energy report navigation, devices and account tools.',
-    tech: ['Mobile App', 'Solar Energy UI', 'Energy Reporting'],
+    summary: 'The owner-supplied AT Solar app screens show sign-in, a visual solar-energy dashboard, energy reporting, a device list and account/support settings. Two supplied website captures also document a mobile storefront homepage and its navigation menu.',
+    focus: 'Mobile solar-energy dashboard and reports, plus responsive storefront presentation and shopping/navigation flow.',
+    tech: ['Mobile App', 'Solar Energy UI', 'E-commerce Website', 'Responsive Navigation'],
     screenWalkthrough: [
       { name: 'Sign-in', detail: 'AT Solar branded login with email/phone and password fields.' },
       { name: '3D energy dashboard', detail: 'Solar-roof house visual with PV, grid, house load, storage and daily energy tiles.' },
       { name: 'Energy report', detail: 'Day/Month/Year/Total navigation and energy/revenue summary tiles.' },
       { name: 'Device management', detail: 'Device browsing/search page with an empty-state message in the supplied capture.' },
       { name: 'Profile and support', detail: 'Account, language, AI Assistant, WhatsApp Support and other menu entries.' },
+      { name: 'Website storefront', detail: 'Mobile homepage with brand hero, solar inverter and battery categories, system-size calculator, featured product prices and consultation section.' },
+      { name: 'Website navigation', detail: 'Slide-out mobile menu with Home, Combo Deals, Products, Contact Us, WhatsApp and account links.' },
     ],
-    evidenceNote: 'Device number and email are redacted in these gallery copies. The displayed 0 W and 0.00 kWh are screenshot values, not proof of live generation or telemetry. Website images are not yet included.',
+    evidenceNote: 'Device number and email are redacted in these gallery copies. The displayed 0 W and 0.00 kWh are screenshot values, not proof of live generation or telemetry. The separate website images document appearance only; they do not verify product availability, customer ratings, purchases, or checkout completion.',
     gradient: 'from-amber-500 to-orange-500',
   },
 ];
@@ -130,6 +132,21 @@ const atSolarScreens = [
   },
 ];
 
+const atSolarWebsiteScreens = [
+  {
+    title: 'Mobile storefront homepage',
+    image: '/projects/at-solar-website/homepage.webp',
+    alt: 'AT Solar mobile website home page showing product categories, solar setup calculator, inverter products and consultation section',
+    description: 'Hero, products, setup calculator and consultation',
+  },
+  {
+    title: 'Mobile navigation menu',
+    image: '/projects/at-solar-website/mobile-menu.webp',
+    alt: 'AT Solar website mobile slide-out menu with Home, Combo Deals, Products, Contact Us, support and account links',
+    description: 'Responsive menu, support and account links',
+  },
+];
+
 export default function AllProjects() {
   return (
     <motion.main
@@ -146,7 +163,7 @@ export default function AllProjects() {
           Explore selected project overviews in Android app development, Flutter interfaces and responsive website design.
         </p>
         <p className="text-gray-400 text-sm mt-3">
-          Dairy Seva screenshots use sample data. Weather Alive 3D has three owner-supplied previews. AT Solar has five owner-supplied app previews with identifying information hidden; its website screens are still pending.
+          Dairy Seva screenshots use sample data. Weather Alive 3D has three owner-supplied previews. AT Solar has five owner-supplied app previews with identifying information hidden, plus two mobile website captures.
         </p>
       </header>
 
@@ -227,13 +244,34 @@ export default function AllProjects() {
         <div className="max-w-3xl mb-7">
           <h2 id="at-solar-gallery-title" className="text-3xl font-bold text-white mb-3">AT Solar — Mobile App Screens</h2>
           <p className="text-gray-300">Five supplied app screenshots: sign-in, 3D solar dashboard, energy report, devices and account settings. Tap a screenshot to open the image.</p>
-          <p className="text-gray-400 text-sm mt-2">Device ID and account email are hidden for privacy. Dashboard and report screenshots show zero readings; these are not evidence of live solar output. Website screenshots will be added separately.</p>
+          <p className="text-gray-400 text-sm mt-2">Device ID and account email are hidden for privacy. Dashboard and report screenshots show zero readings; these are not evidence of live solar output. The website gallery is shown below.</p>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
           {atSolarScreens.map((screen) => (
             <figure key={screen.image} className="bg-white/5 border border-white/10 rounded-xl overflow-hidden flex flex-col">
               <a href={screen.image} target="_blank" rel="noopener noreferrer" className="flex-1 p-3 sm:p-4 bg-slate-950/30 flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
                 <img src={screen.image} alt={screen.alt} width="220" height="490" loading="lazy" decoding="async" className="w-full max-w-[220px] h-auto object-contain rounded-md" />
+              </a>
+              <figcaption className="p-3 sm:p-4 border-t border-white/10">
+                <h3 className="font-semibold text-white text-sm sm:text-base">{screen.title}</h3>
+                <p className="text-gray-400 text-xs sm:text-sm mt-1">{screen.description}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-14" aria-labelledby="at-solar-website-gallery-title">
+        <div className="max-w-3xl mb-7">
+          <h2 id="at-solar-website-gallery-title" className="text-3xl font-bold text-white mb-3">AT Solar — Website Screens</h2>
+          <p className="text-gray-300">Two owner-supplied mobile website views: the complete storefront homepage and the slide-out navigation menu. Tap a screenshot to open its image.</p>
+          <p className="text-gray-400 text-sm mt-2">The homepage capture shows solar product categories, a setup-size calculator, product listings and consultation prompts. Visible prices and review claims are screenshot content, not independently verified live information.</p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 max-w-4xl">
+          {atSolarWebsiteScreens.map((screen) => (
+            <figure key={screen.image} className="bg-white/5 border border-white/10 rounded-xl overflow-hidden flex flex-col">
+              <a href={screen.image} target="_blank" rel="noopener noreferrer" className="flex-1 p-3 sm:p-4 bg-slate-950/30 flex items-start justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
+                <img src={screen.image} alt={screen.alt} width="280" height="1100" loading="lazy" decoding="async" className="w-full max-w-[280px] h-auto object-contain rounded-md" />
               </a>
               <figcaption className="p-3 sm:p-4 border-t border-white/10">
                 <h3 className="font-semibold text-white text-sm sm:text-base">{screen.title}</h3>
