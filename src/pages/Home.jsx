@@ -32,41 +32,59 @@ const ContactSection = () => {
   const [statusMessage, setStatusMessage] = useState({ type: '', text: '' });
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData((current) => ({ ...current, [name]: value }));
+    setStatusMessage({ type: '', text: '' });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    if (!formData.name || !formData.email || !formData.message) {
+    if (isSending) return;
+
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const message = formData.message.trim();
+
+    if (!name || !email || !message) {
       setStatusMessage({ type: 'error', text: 'Please fill in all required fields.' });
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setStatusMessage({ type: 'error', text: 'Please enter a valid email address.' });
       return;
     }
 
     setIsSending(true);
     setStatusMessage({ type: '', text: '' });
 
-    const serviceID = 'service_cb8h7xq'; 
+    const serviceID = 'service_cb8h7xq';
     const templateID = 'template_no5gmvj';
     const publicKey = 'M2IePxW6Zfwe4_LAS';
 
     const templateParams = {
-      from_name: formData.name,
-      from_email: formData.email,
+      from_name: name,
+      from_email: email,
       selected_service: formData.service || 'General Inquiry',
-      message: formData.message
+      message
     };
 
-    emailjs.send(serviceID, templateID, templateParams, publicKey)
-      .then(() => {
-        setIsSending(false);
-        setStatusMessage({ type: 'success', text: 'Thank you! Your message has been sent successfully. 👍' });
-        setFormData({ name: '', email: '', service: '', message: '' });
-      })
-      .catch(() => {
-        setIsSending(false);
-        setStatusMessage({ type: 'error', text: 'We could not send your message. Please try again or contact us by email or WhatsApp.' });
+    try {
+      // EmailJS acceptance does not prove inbox delivery.
+      await emailjs.send(serviceID, templateID, templateParams, publicKey);
+      setStatusMessage({
+        type: 'success',
+        text: 'Thank you! Your message was submitted. We will get back to you soon.'
       });
+      setFormData({ name: '', email: '', service: '', message: '' });
+    } catch {
+      setStatusMessage({
+        type: 'error',
+        text: 'We could not submit your message. Please try again, or email us directly.'
+      });
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
@@ -92,7 +110,7 @@ const ContactSection = () => {
             <div className="w-full pr-4">
               <p className="text-sm text-gray-500">Email Us</p>
               {/* 🚀 Yahan break-all add kiya gaya hai taaki email overflow na ho */}
-              <p className="font-medium break-all">offical.csdevstudio@gmail.com</p>
+              <a href="mailto:offical.csdevstudio@gmail.com" className="font-medium break-all hover:text-cyan-400 underline underline-offset-4">offical.csdevstudio@gmail.com</a>
             </div>
           </div>
 
@@ -124,10 +142,13 @@ const ContactSection = () => {
           <form className="space-y-5" onSubmit={handleSubmit}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-400">Your Name *</label>
+                <label htmlFor="contact-name" className="text-sm font-medium text-gray-400">Your Name *</label>
                 <input 
+                  id="contact-name"
                   type="text" 
                   name="name"
+                  autoComplete="name"
+                  maxLength={120}
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="John Doe" 
@@ -136,10 +157,13 @@ const ContactSection = () => {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-400">Email Address *</label>
+                <label htmlFor="contact-email" className="text-sm font-medium text-gray-400">Email Address *</label>
                 <input 
+                  id="contact-email"
                   type="email" 
                   name="email"
+                  autoComplete="email"
+                  maxLength={254}
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="john@example.com" 
@@ -150,8 +174,9 @@ const ContactSection = () => {
             </div>
             
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-400">What are you looking for?</label>
+              <label htmlFor="contact-service" className="text-sm font-medium text-gray-400">What are you looking for?</label>
               <select 
+                id="contact-service"
                 name="service"
                 value={formData.service}
                 onChange={handleChange}
@@ -166,9 +191,11 @@ const ContactSection = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-400">Project Details *</label>
+              <label htmlFor="contact-message" className="text-sm font-medium text-gray-400">Project Details *</label>
               <textarea 
+                id="contact-message"
                 name="message"
+                maxLength={4000}
                 value={formData.message}
                 onChange={handleChange}
                 rows="4" 
@@ -179,7 +206,7 @@ const ContactSection = () => {
             </div>
 
             {statusMessage.text && (
-              <div className={`p-4 rounded-xl text-sm font-semibold transition-all ${
+              <div role={statusMessage.type === 'error' ? 'alert' : 'status'} aria-live={statusMessage.type === 'error' ? 'assertive' : 'polite'} className={`p-4 rounded-xl text-sm font-semibold transition-all ${
                 statusMessage.type === 'success' ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400' : 'bg-rose-500/10 border border-rose-500/30 text-rose-400'
               }`}>
                 {statusMessage.text}
@@ -189,6 +216,7 @@ const ContactSection = () => {
             <button 
               type="submit" 
               disabled={isSending}
+              aria-busy={isSending}
               className={`w-full bg-cyan-500 hover:bg-cyan-400 disabled:bg-cyan-800 text-slate-900 px-8 py-3.5 rounded-xl font-bold transition-all shadow-[0_0_20px_rgba(6,182,212,0.3)] mt-2 flex justify-center items-center gap-2`}
             >
               {isSending ? (
