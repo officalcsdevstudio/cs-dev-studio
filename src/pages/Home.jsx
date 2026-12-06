@@ -11,8 +11,8 @@ function RobotModel(props) {
   const { actions, names } = useAnimations(animations, scene);
 
   useEffect(() => {
-    if (names.length > 0) {
-      actions[names[0]].reset().fadeIn(0.5).play();
+    if (names.length > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      actions[names[0]]?.reset().fadeIn(0.5).play();
     }
   }, [actions, names]);
 
@@ -250,9 +250,9 @@ export default function Home() {
   ];
 
   const projects = [
-    { title: "Apna Doodh", category: "Android App", tech: ["Kotlin", "Firebase", "UI/UX"], desc: "A comprehensive home dairy delivery management system featuring custom monthly plans and seamless navigation.", gradient: "from-blue-600 to-cyan-500" },
-    { title: "3D Weather Pro", category: "Cross-Platform", tech: ["Flutter", "3D Assets", "REST API"], desc: "Modern weather application integrating real-time data with interactive 3D animated character assets.", gradient: "from-purple-600 to-indigo-500" },
-    { title: "AT Solar Landing", category: "Web Platform", tech: ["HTML/CSS", "React", "WebView"], desc: "Clean, conversion-focused digital presence designed specifically for a modern solar business venture.", gradient: "from-amber-500 to-orange-500" }
+    { title: "Dairy Seva", category: "Android App", tech: ["Kotlin", "Firebase", "UI/UX"], desc: "A comprehensive home dairy delivery management system featuring custom monthly plans and seamless navigation.", gradient: "from-blue-600 to-cyan-500" },
+    { title: "Weather Alive 3D", category: "Cross-Platform", tech: ["Flutter", "3D Assets", "REST API"], desc: "Modern weather application integrating real-time data with interactive 3D animated character assets.", gradient: "from-purple-600 to-indigo-500" },
+    { title: "AT Solar", category: "Mobile App & Website", tech: ["HTML/CSS", "React", "WebView"], desc: "AT Solar application and responsive website design for a solar-energy business, with a focus on clear information and mobile-friendly user experience.", gradient: "from-amber-500 to-orange-500" }
   ];
 
   return (
@@ -276,7 +276,7 @@ export default function Home() {
         </div>
         
         <div className="w-full md:w-1/2 h-[400px] md:h-[600px] cursor-grab active:cursor-grabbing">
-          <Canvas dpr={[1, 2]} shadows camera={{ fov: 45 }}>
+          <Canvas dpr={[1, 1.5]} shadows camera={{ fov: 45 }}>
             <Suspense fallback={null}>
               <PresentationControls speed={1.5} global zoom={0.8} polar={[-0.1, Math.PI / 4]}>
                 <Stage environment="city" intensity={0.5} contactShadow={false}>
@@ -284,7 +284,7 @@ export default function Home() {
                 </Stage>
               </PresentationControls>
             </Suspense>
-            <OrbitControls enableZoom={false} autoRotate autoRotateSpeed={0.8} />
+            <OrbitControls enableZoom={false} autoRotate={!window.matchMedia('(prefers-reduced-motion: reduce)').matches} autoRotateSpeed={0.8} />
           </Canvas>
         </div>
       </main>
@@ -310,7 +310,7 @@ export default function Home() {
 
       <section id="portfolio" className="py-20 w-full px-6 md:px-12 lg:px-20 xl:px-32 relative z-10">
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-5xl font-extrabold mb-4">Featured <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">Work</span></h2>
+          <h2 className="text-3xl md:text-5xl font-extrabold mb-4">Selected <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">Projects</span></h2>
         </div>
         <div className="grid md:grid-cols-3 gap-8 lg:gap-10">
           {projects.map((project, index) => (

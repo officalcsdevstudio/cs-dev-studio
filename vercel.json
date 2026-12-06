@@ -3,11 +3,19 @@
   "rewrites": [
     {
       "source": "/services",
-      "destination": "/index.html"
+      "destination": "/services/index.html"
+    },
+    {
+      "source": "/services/",
+      "destination": "/services/index.html"
     },
     {
       "source": "/portfolio",
-      "destination": "/index.html"
+      "destination": "/portfolio/index.html"
+    },
+    {
+      "source": "/portfolio/",
+      "destination": "/portfolio/index.html"
     }
   ]
 }

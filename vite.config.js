@@ -1,7 +1,18 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { fileURLToPath } from 'node:url'
 
-// https://vite.dev/config/
+// Build a separate HTML shell for each public route so the initial response
+// contains its own title, description and canonical URL (before JavaScript).
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      input: {
+        home: fileURLToPath(new URL('./index.html', import.meta.url)),
+        services: fileURLToPath(new URL('./services/index.html', import.meta.url)),
+        portfolio: fileURLToPath(new URL('./portfolio/index.html', import.meta.url)),
+      },
+    },
+  },
 })

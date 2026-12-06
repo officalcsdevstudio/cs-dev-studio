@@ -1,16 +1,28 @@
-# React + Vite
+# CS Dev Studio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Public marketing website for CS Dev Studio. Built with React, Vite, Tailwind CSS, React Router and Three.js for the homepage robot scene.
 
-Currently, two official plugins are available:
+## Development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- `npm ci`
+- `npm run dev`
+- `npm run build`
+- `npm run test:seo` (run after build)
 
-## React Compiler
+## Routes and initial SEO metadata
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The site has three public routes: `/`, `/services` and `/portfolio`. Vite builds distinct HTML shells for each route so their **initial HTTP responses** contain unique page titles, descriptions, Open Graph URLs and canonical links. React Router then handles client-side navigation and `RouteSEO` updates metadata after navigation.
 
-## Expanding the ESLint configuration
+This implements per-route initial **metadata**. It does **not** implement full server-side rendering or prerender all page content; page bodies still require JavaScript. Future SSR should use the same actual page content for users and search engines.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The static `public/sitemap.xml` and `public/robots.txt` are included in the Vite output. Vercel rewrites `/services` and `/portfolio` to their built HTML shells. Unknown paths should respond with HTTP 404; `public/404.html` provides a fallback page where supported.
+
+## Contact form and assistant
+
+The contact form uses EmailJS. Its service permissions and actual email delivery must be checked in the deployed environment; a successful frontend build does not verify inbox delivery.
+
+The "Quick Help" UI provides local, rule-based FAQ answers; it does **not** call an AI model or a live agent. It directs visitors to the Contact form for project-specific enquiries.
+
+## Deployment and verification
+
+Before deployment, verify build and SEO tests, desktop/mobile navigation, contact messages, robots/sitemap access, HTTP status codes for direct routes, and the Google Search Console URL Inspection result. Avoid submitting the sitemap until the desired production site has been verified.
