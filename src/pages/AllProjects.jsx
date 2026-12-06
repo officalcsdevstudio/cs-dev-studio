@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 const projects = [
   {
-    title: 'Apna Doodh',
+    title: 'Dairy Seva',
     category: 'Android App Project',
     summary: 'An overview of a dairy delivery and customer-management application covering recurring subscriptions, delivery tracking and billing workflows.',
     focus: 'Subscription management, customer experience and delivery operations.',
