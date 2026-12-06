@@ -32,3 +32,12 @@ jobs:
         run: npm run build
       - name: Check generated SEO HTML
         run: npm run test:seo
+      - name: Smoke-test desktop and mobile routes in Chrome
+        run: node scripts/browser-smoke.mjs
+      - name: Save browser screenshots for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cs-dev-studio-browser-screenshots
+          path: artifacts/screenshots/
+          if-no-files-found: ignore
