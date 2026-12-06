@@ -138,11 +138,17 @@ try {
 
     // Mobile navigation is only mounted when the menu is opened.
     if (item.width <= 500) {
-      const menu = await send('Runtime.evaluate', {
-        expression: "document.querySelector('button[aria-controls=\"mobile-primary-nav\"]')?.click(); !!document.getElementById('mobile-primary-nav')",
-        returnByValue: true,
+      await send('Runtime.evaluate', {
+        expression: "document.querySelector('button[aria-controls=\"mobile-primary-nav\"]')?.click()",
       });
-      assert.equal(menu.result.value, true, item.name + ': mobile menu failed to open');
+      const menuOpen = await until(async () => {
+        const menu = await send('Runtime.evaluate', {
+          expression: "!!document.getElementById('mobile-primary-nav')",
+          returnByValue: true,
+        });
+        return menu.result.value;
+      }, item.name + ' mobile navigation menu');
+      assert.equal(menuOpen, true, item.name + ': mobile menu failed to open');
     }
     const navigationState = await readState();
     assert.ok(navigationState.links.includes('/services'), item.name + ': services navigation link missing');
