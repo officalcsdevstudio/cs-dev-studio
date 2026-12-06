@@ -135,9 +135,19 @@ try {
     assert.equal(state.title, item.title, item.name + ': incorrect SEO title');
     assert.equal(state.url, item.path, item.name + ': incorrect route');
     assert.ok(state.pageWidth <= state.viewport + 2, item.name + ': horizontal page overflow ' + state.pageWidth + ' > ' + state.viewport);
-    assert.ok(state.links.includes('/services'), item.name + ': services navigation link missing');
-    assert.ok(state.links.includes('/portfolio'), item.name + ': portfolio navigation link missing');
-    assert.ok(state.links.includes('/#contact'), item.name + ': contact navigation link missing');
+
+    // Mobile navigation is only mounted when the menu is opened.
+    if (item.width <= 500) {
+      const menu = await send('Runtime.evaluate', {
+        expression: "document.querySelector('button[aria-controls=\"mobile-primary-nav\"]')?.click(); !!document.getElementById('mobile-primary-nav')",
+        returnByValue: true,
+      });
+      assert.equal(menu.result.value, true, item.name + ': mobile menu failed to open');
+    }
+    const navigationState = await readState();
+    assert.ok(navigationState.links.includes('/services'), item.name + ': services navigation link missing');
+    assert.ok(navigationState.links.includes('/portfolio'), item.name + ': portfolio navigation link missing');
+    assert.ok(navigationState.links.includes('/#contact'), item.name + ': contact navigation link missing');
 
     if (item.path === '/') {
       assert.ok(state.form && state.emailInput && state.sendButton, item.name + ': contact form fields missing');
@@ -146,6 +156,9 @@ try {
       assert.ok(state.serviceItems >= 3, item.name + ': expected project/service cards');
     }
 
+    if (item.width <= 500) {
+      await send('Runtime.evaluate', { expression: "document.querySelector('button[aria-controls=\"mobile-primary-nav\"]')?.click()" });
+    }
     await sleep(500);
     const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
     writeFileSync('artifacts/screenshots/' + item.name + '.png', Buffer.from(shot.data, 'base64'));
