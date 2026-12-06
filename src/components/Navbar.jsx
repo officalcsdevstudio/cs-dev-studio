@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AIChatbot from './AIChatbot'; 
 
@@ -10,27 +10,32 @@ export default function Navbar() {
   // पापा, यहाँ हमने मोबाइल मेनू को खोलने/बंद करने की स्टेट ऐड की है
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // 🚀 मास्टर फंक्शन जो किसी भी सेक्शन पर स्क्रॉल करेगा
+  // Scroll after the destination route has rendered, not after a guessed timeout.
+  useEffect(() => {
+    if (location.pathname !== '/' || !location.hash) return;
+    const sectionId = decodeURIComponent(location.hash.slice(1));
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.pathname, location.hash]);
+
   const handleScroll = (e, sectionId) => {
     e.preventDefault();
-    // बटन दबाते ही मोबाइल मेनू अपने आप बंद हो जाएगा
-    setIsMobileMenuOpen(false); 
+    setIsMobileMenuOpen(false);
 
     if (location.pathname !== '/') {
-      navigate('/');
-      setTimeout(() => {
-        if (sectionId === 'home') {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        } else {
-          document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 100); 
+      navigate({
+        pathname: '/',
+        hash: sectionId === 'home' ? '' : `#${sectionId}`
+      });
+      return;
+    }
+
+    if (sectionId === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      if (sectionId === 'home') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-      }
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
