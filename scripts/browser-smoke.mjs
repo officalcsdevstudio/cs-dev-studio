@@ -168,6 +168,13 @@ try {
     await sleep(500);
     const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
     writeFileSync('artifacts/screenshots/' + item.name + '.png', Buffer.from(shot.data, 'base64'));
+    // Retake the desktop hero after model/environment assets have more time
+    // to load. Compare both frames before calling the 3D visual test complete.
+    if (item.name === 'desktop-home') {
+      await sleep(7000);
+      const lateShot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+      writeFileSync('artifacts/screenshots/desktop-home-late.png', Buffer.from(lateShot.data, 'base64'));
+    }
     console.log('PASS ' + item.name + ': title, render, links, viewport and key components');
   }
   console.log('Browser smoke tests passed: ' + cases.length + ' desktop/mobile route scenarios.');
