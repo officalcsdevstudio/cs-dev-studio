@@ -111,6 +111,8 @@ try {
 
   const cases = [
     { name: 'desktop-home', path: '/', width: 1365, height: 850, title: 'Custom Android Apps, Flutter & Web Development | CS Dev Studio', heading: /Custom Android Apps/ },
+    { name: 'desktop-services', path: '/services', width: 1365, height: 850, title: 'Android, Flutter & Web Development Services | CS Dev Studio', heading: /Development Services/ },
+    { name: 'desktop-portfolio', path: '/portfolio', width: 1365, height: 850, title: 'App & Website Development Projects | CS Dev Studio', heading: /Project Work/ },
     { name: 'mobile-home', path: '/', width: 390, height: 844, title: 'Custom Android Apps, Flutter & Web Development | CS Dev Studio', heading: /Custom Android Apps/ },
     { name: 'mobile-services', path: '/services', width: 390, height: 844, title: 'Android, Flutter & Web Development Services | CS Dev Studio', heading: /Development Services/ },
     { name: 'mobile-portfolio', path: '/portfolio', width: 390, height: 844, title: 'App & Website Development Projects | CS Dev Studio', heading: /Project Work/ },
@@ -177,6 +179,40 @@ try {
     }
     console.log('PASS ' + item.name + ': title, render, links, viewport and key components');
   }
+  // Verify that a Portfolio contact CTA navigates to a lazy-loaded homepage form.
+  // This is an offline test: no email is sent and no external account is contacted.
+  await send('Runtime.evaluate', {
+    expression: "document.querySelector('a[href=\\\"/#contact\\\"]')?.click()",
+  });
+  const contactNavigation = await until(async () => {
+    const response = await send('Runtime.evaluate', {
+      expression: "({ path: location.pathname, hash: location.hash, hasForm: !!document.querySelector('#contact form') })",
+      returnByValue: true,
+    });
+    const state = response.result.value;
+    return state.path === '/' && state.hash === '#contact' && state.hasForm ? state : false;
+  }, 'Portfolio contact CTA to homepage form');
+  assert.equal(contactNavigation.hasForm, true, 'contact link must reveal the actual form');
+
+  // A required name/email/message and a valid email must be present before submit.
+  const validity = await send('Runtime.evaluate', {
+    expression: `(() => {
+      const form = document.querySelector('#contact form');
+      const email = form.querySelector('input[type="email"]');
+      const requiredCount = form.querySelectorAll('[required]').length;
+      const emptyBlocked = !form.checkValidity();
+      email.value = 'not-an-email';
+      const invalidEmailBlocked = !email.checkValidity();
+      email.value = '';
+      return { requiredCount, emptyBlocked, invalidEmailBlocked };
+    })()`,
+    returnByValue: true,
+  });
+  assert.equal(validity.result.value.requiredCount, 3, 'name, email and message must be required');
+  assert.equal(validity.result.value.emptyBlocked, true, 'empty form must be invalid');
+  assert.equal(validity.result.value.invalidEmailBlocked, true, 'invalid email must be blocked');
+  console.log('PASS portfolio-to-contact navigation and contact form browser validation');
+
   console.log('Browser smoke tests passed: ' + cases.length + ' desktop/mobile route scenarios.');
 } finally {
   try { socket?.close(); } catch {}
