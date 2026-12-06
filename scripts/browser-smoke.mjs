@@ -170,6 +170,27 @@ try {
     await sleep(500);
     const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
     writeFileSync('artifacts/screenshots/' + item.name + '.png', Buffer.from(shot.data, 'base64'));
+    if (item.path === '/portfolio') {
+      await send('Runtime.evaluate', {
+        expression: 'document.getElementById("dairy-seva-gallery-title")?.scrollIntoView({block:"start"})',
+      });
+      const gallery = await until(async () => {
+        const result = await send('Runtime.evaluate', {
+          expression: `(() => {
+            const images = [...document.querySelectorAll('section[aria-labelledby="dairy-seva-gallery-title"] img')];
+            return { count: images.length, loaded: images.filter((img) => img.complete && img.naturalWidth > 0 && img.naturalHeight > 0).length };
+          })()`,
+          returnByValue: true,
+        });
+        const state = result.result.value;
+        return state?.count === 4 && state.loaded === 4 ? state : false;
+      }, item.name + ' Dairy Seva screenshot loading');
+      assert.equal(gallery.loaded, 4, item.name + ': all four gallery images should load');
+      await sleep(500);
+      const galleryShot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+      writeFileSync('artifacts/screenshots/' + item.name + '-gallery.png', Buffer.from(galleryShot.data, 'base64'));
+      console.log('PASS ' + item.name + ': four Dairy Seva images loaded and gallery captured');
+    }
     // Retake the desktop hero after model/environment assets have more time
     // to load. Compare both frames before calling the 3D visual test complete.
     if (item.name === 'desktop-home') {
