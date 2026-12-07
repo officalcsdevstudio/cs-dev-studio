@@ -44,6 +44,8 @@ export default function RouteSEO() {
     setMeta('meta[name="description"]', 'name', 'description', page.description);
     setMeta('meta[property="og:title"]', 'property', 'og:title', page.title);
     setMeta('meta[property="og:description"]', 'property', 'og:description', page.description);
+    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', page.title);
+    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', page.description);
     setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
     setMeta('meta[name="robots"]', 'name', 'robots', pages[path] ? 'index, follow' : 'noindex, follow');
 
