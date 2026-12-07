@@ -2,39 +2,79 @@ import { readFileSync, existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+const origin = 'https://www.csdevstudio.com';
 const routes = [
   {
     path: 'dist/index.html',
     title: 'Custom Android Apps, Flutter & Web Development | CS Dev Studio',
-    canonical: 'https://www.csdevstudio.com/',
+    canonical: origin + '/',
+    structuredType: 'WebSite',
   },
   {
     path: 'dist/services/index.html',
     title: 'Android, Flutter & Web Development Services | CS Dev Studio',
-    canonical: 'https://www.csdevstudio.com/services',
+    canonical: origin + '/services',
+    structuredType: 'CollectionPage',
+    count: 6,
   },
   {
     path: 'dist/portfolio/index.html',
     title: 'App & Website Development Projects | CS Dev Studio',
-    canonical: 'https://www.csdevstudio.com/portfolio',
+    canonical: origin + '/portfolio',
+    structuredType: 'CollectionPage',
+    count: 3,
   },
 ];
 
+const descriptions = new Set();
 for (const route of routes) {
-  test(`Built route ${route.path} has unique initial SEO metadata`, () => {
+  test(`Built route ${route.path} has valid page-specific SEO metadata`, () => {
     assert.ok(existsSync(route.path), `Missing ${route.path}`);
     const html = readFileSync(route.path, 'utf8');
     assert.ok(html.includes(`<title>${route.title}</title>`), 'Wrong initial title');
     assert.ok(html.includes(`<link rel="canonical" href="${route.canonical}" />`), 'Wrong canonical');
-    assert.match(html, /<meta name="description" content="[^"]{60,}" \/>/);
     assert.ok(html.includes(`<meta property="og:url" content="${route.canonical}" />`), 'Wrong social URL');
+    assert.ok(html.includes(`<meta property="og:title" content="${route.title}" />`), 'Wrong Open Graph title');
+    assert.ok(html.includes(`<meta name="twitter:title" content="${route.title}" />`), 'Wrong Twitter title');
+    assert.match(html, /<meta name="robots" content="index, follow" \/>/);
+    const description = html.match(/<meta name="description" content="([^"]{60,})" \/>/)?.[1];
+    assert.ok(description, 'Missing meaningful description');
+    assert.ok(!descriptions.has(description), 'Duplicate page description');
+    descriptions.add(description);
+    assert.ok(html.includes(`<meta name="twitter:description" content="${description}" />`), 'Wrong Twitter description');
+    assert.ok(html.includes(`<meta property="og:description" content="${description}" />`), 'Wrong Open Graph description');
+    assert.match(html, /<html lang="en">/);
     assert.match(html, /<script[^>]+type="module"[^>]+src="\/assets\//);
+
+    // Validate real JSON-LD instead of checking whether a string merely exists.
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map((match) => JSON.parse(match[1]));
+    const org = blocks.find((block) => block['@type'] === 'Organization');
+    const page = blocks.find((block) => block['@type'] === route.structuredType);
+    assert.equal(org?.['@id'], origin + '/#organization');
+    assert.equal(org?.name, 'CS Dev Studio');
+    assert.ok(page, `Missing ${route.structuredType} schema`);
+
+    if (route.structuredType === 'WebSite') {
+      assert.equal(page.url, route.canonical);
+    } else {
+      assert.equal(page.url, route.canonical);
+      const crumbs = page.breadcrumb?.itemListElement;
+      assert.equal(crumbs?.length, 2);
+      assert.equal(crumbs[0].item, origin + '/');
+      assert.equal(crumbs[1].item, route.canonical);
+      assert.equal(page.mainEntity?.itemListElement?.length, route.count);
+      const positions = page.mainEntity.itemListElement.map((item) => item.position);
+      assert.deepEqual(positions, Array.from({ length: route.count }, (_, i) => i + 1));
+    }
   });
 }
 
-test('Sitemap lists only published public routes', () => {
+test('Sitemap and robots.txt align with all three published URLs', () => {
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
-  for (const route of routes) {
-    assert.ok(sitemap.includes(`<loc>${route.canonical}</loc>`), `Missing sitemap entry ${route.canonical}`);
-  }
+  const robots = readFileSync('dist/robots.txt', 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
+  assert.deepEqual(locs, routes.map((route) => route.canonical));
+  assert.ok(robots.includes('Sitemap: ' + origin + '/sitemap.xml'));
+  assert.ok(!/Disallow:\s*\//.test(robots), 'All crawlers should not be blocked');
 });
