@@ -1,22 +1,55 @@
-import { useState, Suspense, useEffect } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { OrbitControls, useGLTF, Stage, PresentationControls, useAnimations } from '@react-three/drei';
+import { useState, Suspense, useEffect, useRef, lazy } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import emailjs from '@emailjs/browser';
 
-// --- 3D ROBOT MODEL COMPONENT ---
-function RobotModel(props) {
-  const { scene, animations } = useGLTF("/robot.glb"); 
-  const { actions, names } = useAnimations(animations, scene);
+// The WebGL stack and large robot model are loaded only when visible.
+const RobotHero = lazy(() => import('../components/RobotHero'));
+
+function RobotViewport() {
+  const containerRef = useRef(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
 
   useEffect(() => {
-    if (names.length > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      actions[names[0]]?.reset().fadeIn(0.5).play();
+    const container = containerRef.current;
+    if (!container) return undefined;
+    let idleHandle;
+    let timeoutHandle;
+    const activate = () => {
+      if ('requestIdleCallback' in window) {
+        idleHandle = window.requestIdleCallback(() => setShouldLoad(true), { timeout: 1500 });
+      } else {
+        timeoutHandle = window.setTimeout(() => setShouldLoad(true), 250);
+      }
+    };
+    if (!('IntersectionObserver' in window)) {
+      activate();
+      return () => {
+        if (idleHandle !== undefined) window.cancelIdleCallback?.(idleHandle);
+        if (timeoutHandle !== undefined) window.clearTimeout(timeoutHandle);
+      };
     }
-  }, [actions, names]);
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        activate();
+      }
+    }, { threshold: 0.1 });
+    observer.observe(container);
+    return () => {
+      observer.disconnect();
+      if (idleHandle !== undefined) window.cancelIdleCallback?.(idleHandle);
+      if (timeoutHandle !== undefined) window.clearTimeout(timeoutHandle);
+    };
+  }, []);
 
-  return <primitive object={scene} {...props} />;
+  return (
+    <div ref={containerRef} data-robot-viewport className="w-full md:w-1/2 h-[320px] md:h-[600px] cursor-grab active:cursor-grabbing">
+      <Suspense fallback={<div className="h-full w-full flex justify-center items-center" role="status" aria-label="Loading 3D illustration"><div className="w-10 h-10 rounded-full border-2 border-cyan-500/20 border-t-cyan-400 animate-spin" /></div>}>
+        {shouldLoad ? <RobotHero /> : <div className="w-full h-full bg-gradient-to-br from-cyan-500/5 to-purple-500/5" role="img" aria-label="3D robot preview" />}
+      </Suspense>
+    </div>
+  );
 }
 
 // --- CONTACT SECTION COMPONENT ---
@@ -257,11 +290,11 @@ export default function Home() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
     >
-      <main className="flex flex-col-reverse md:flex-row items-center justify-between w-full px-6 md:px-12 lg:px-20 xl:px-32 py-12 md:py-20 min-h-[80vh] relative z-10">
+      <main className="flex flex-col md:flex-row items-center justify-between w-full px-6 md:px-12 lg:px-20 xl:px-32 py-12 md:py-20 min-h-[80vh] relative z-10">
         <div className="w-full md:w-1/2 space-y-6 mt-10 md:mt-0">
           <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold leading-tight">
             Custom <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">Android Apps</span> <br/> &amp; Websites
@@ -275,18 +308,7 @@ export default function Home() {
           </div>
         </div>
         
-        <div className="w-full md:w-1/2 h-[400px] md:h-[600px] cursor-grab active:cursor-grabbing">
-          <Canvas dpr={[1, 1.5]} shadows camera={{ fov: 45 }}>
-            <Suspense fallback={null}>
-              <PresentationControls speed={1.5} global zoom={0.8} polar={[-0.1, Math.PI / 4]}>
-                <Stage environment="city" intensity={0.5} contactShadow={false}>
-                  <RobotModel scale={0.01} /> 
-                </Stage>
-              </PresentationControls>
-            </Suspense>
-            <OrbitControls enableZoom={false} autoRotate={!window.matchMedia('(prefers-reduced-motion: reduce)').matches} autoRotateSpeed={0.8} />
-          </Canvas>
-        </div>
+        <RobotViewport />
       </main>
 
       <section id="services" className="py-20 w-full px-6 md:px-12 lg:px-20 xl:px-32 relative z-10">
