@@ -22,7 +22,7 @@ const routes = [
     title: 'App & Website Development Projects | CS Dev Studio',
     canonical: origin + '/portfolio',
     structuredType: 'CollectionPage',
-    count: 3,
+    count: 4,
   },
 ];
 

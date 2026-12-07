@@ -159,7 +159,13 @@ try {
 
     if (item.path === '/') {
       assert.ok(state.form && state.emailInput && state.sendButton, item.name + ': contact form fields missing');
-      assert.ok(state.canvasCount >= 1, item.name + ': 3D robot canvas missing');
+      // The expensive 3D module is lazy: it must mount when scrolled into view.
+      await send('Runtime.evaluate', { expression: 'document.querySelector("[data-robot-viewport]")?.scrollIntoView({block: "center"})' });
+      await until(async () => {
+        const latest = await readState();
+        return latest.canvasCount >= 1;
+      }, item.name + ' lazy 3D robot canvas', 25000);
+      await send('Runtime.evaluate', { expression: 'window.scrollTo(0, 0)' });
     } else {
       assert.ok(state.serviceItems >= 3, item.name + ': expected project/service cards');
     }
