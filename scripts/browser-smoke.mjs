@@ -327,6 +327,56 @@ try {
   assert.equal(validity.result.value.invalidEmailBlocked, true, 'invalid email must be blocked');
   console.log('PASS portfolio-to-contact navigation and contact form browser validation');
 
+
+  // Temporary A/B diagnostic: compare startup long tasks with the real robot
+  // and the visually identical reserved viewport (no WebGL initialization).
+  // This is a controlled synthetic estimate, NOT a Lighthouse TBT value.
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1365, height: 850, deviceScaleFactor: 1, mobile: false,
+  });
+  await send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await send('Page.addScriptToEvaluateOnNewDocument', {
+    source: "window.__perfLong=[]; new PerformanceObserver(list => { for (const t of list.getEntries()) window.__perfLong.push({start:t.startTime, duration:t.duration}); }).observe({type:'longtask', buffered:true});",
+  });
+  const abRuns = [];
+  for (const variant of ['off-1', 'on-1', 'off-2', 'on-2']) {
+    const enabled = variant.startsWith('on');
+    await send('Network.clearBrowserCache');
+    const nav = await send('Page.navigate', {
+      url: origin + (enabled ? '/' : '/?perf-no-robot=1'),
+    });
+    assert.ok(!nav.errorText, variant + ': navigation failed');
+    await until(async () => {
+      const snapshot = await readState();
+      return snapshot.h1.includes('Custom Android Apps');
+    }, variant + ': homepage ready');
+    await sleep(9000);
+    const metric = await send('Runtime.evaluate', {
+      expression: "(() => { const tasks=(window.__perfLong||[]).filter(t=>t.start<9000); return { canvasCount:document.querySelectorAll('canvas').length, robotSuppressed:!!document.querySelector('[data-robot-suppressed]'), taskCount:tasks.length, syntheticBlockingMs:Math.round(tasks.reduce((s,t)=>s+Math.max(0,t.duration-50),0)), longestTaskMs:Math.round(Math.max(0,...tasks.map(t=>t.duration))) }; })()",
+      returnByValue: true,
+    });
+    assert.ok(!metric.exceptionDetails, variant + ': evaluation error');
+    const result = metric.result.value;
+    assert.equal(result.robotSuppressed, !enabled, variant + ': wrong test variant');
+    assert.equal(result.canvasCount > 0, enabled, variant + ': wrong canvas state');
+    abRuns.push({ variant, ...result });
+    console.log('DESKTOP_AB_RUN ' + JSON.stringify(abRuns.at(-1)));
+  }
+  const mean = (items) => Math.round(items.reduce((s, n) => s + n, 0) / items.length);
+  const robotOn = abRuns.filter(r => r.variant.startsWith('on'));
+  const robotOff = abRuns.filter(r => r.variant.startsWith('off'));
+  const abSummary = {
+    note: 'Headless Chrome, 4x CPU throttle, 1365x850 desktop; synthetic long-task blocking, not PageSpeed Lighthouse TBT',
+    withRobotMs: mean(robotOn.map(r => r.syntheticBlockingMs)),
+    withoutRobotMs: mean(robotOff.map(r => r.syntheticBlockingMs)),
+    longestWithRobotMs: mean(robotOn.map(r => r.longestTaskMs)),
+    longestWithoutRobotMs: mean(robotOff.map(r => r.longestTaskMs)),
+    runs: abRuns,
+  };
+  mkdirSync('artifacts/performance', { recursive: true });
+  writeFileSync('artifacts/performance/desktop-robot-ab.json', JSON.stringify(abSummary, null, 2));
+  console.log('DESKTOP_AB_SUMMARY ' + JSON.stringify(abSummary));
+
   console.log('Browser smoke tests passed: ' + cases.length + ' desktop/mobile route scenarios.');
 } finally {
   try { socket?.close(); } catch {}
