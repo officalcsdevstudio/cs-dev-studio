@@ -12,6 +12,7 @@ const services = [
     title: 'Flutter App Development',
     description: 'Build cross-platform mobile interfaces with Flutter and Dart. Share a core codebase across supported devices while designing navigation, forms and integrations for real users.',
     tech: 'Flutter · Dart · Cross-platform UI',
+    href: '/services/flutter-app-development',
     icon: '🔁',
   },
   {
@@ -65,6 +66,9 @@ export default function AllServices() {
               <h2 className="text-2xl font-bold mb-4 text-white">{service.title}</h2>
               <p className="text-gray-300 text-sm leading-relaxed">{service.description}</p>
             </div>
+            {service.href && (
+              <Link to={service.href} className="text-cyan-300 font-semibold underline underline-offset-4 hover:text-white">Explore Flutter app development</Link>
+            )}
             <p className="text-xs font-semibold text-cyan-300 bg-cyan-400/10 border border-cyan-400/20 px-4 py-3 rounded-xl">
               <span className="sr-only">Technologies: </span>{service.tech}
             </p>

@@ -16,6 +16,14 @@
     {
       "source": "/portfolio/",
       "destination": "/portfolio/index.html"
+    },
+    {
+      "source": "/services/flutter-app-development",
+      "destination": "/services/flutter-app-development/index.html"
+    },
+    {
+      "source": "/services/flutter-app-development/",
+      "destination": "/services/flutter-app-development/index.html"
     }
   ]
 }

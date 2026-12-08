@@ -6,6 +6,7 @@ import RouteSEO from './components/RouteSEO';
 
 const Home = lazy(() => import('./pages/Home'));
 const AllServices = lazy(() => import('./pages/AllServices'));
+const FlutterService = lazy(() => import('./pages/FlutterService'));
 const AllProjects = lazy(() => import('./pages/AllProjects'));
 
 // Lightweight starry background. Only the homepage loads a WebGL robot canvas.
@@ -36,6 +37,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/services" element={<AllServices />} />
+            <Route path="/services/flutter-app-development" element={<FlutterService />} />
             <Route path="/portfolio" element={<AllProjects />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

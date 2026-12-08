@@ -24,6 +24,12 @@ const routes = [
     structuredType: 'CollectionPage',
     count: 4,
   },
+  {
+    path: 'dist/services/flutter-app-development/index.html',
+    title: 'Flutter App Development Services in India | CS Dev Studio',
+    canonical: origin + '/services/flutter-app-development',
+    structuredType: 'WebPage',
+  },
 ];
 
 const descriptions = new Set();
@@ -57,6 +63,12 @@ for (const route of routes) {
 
     if (route.structuredType === 'WebSite') {
       assert.equal(page.url, route.canonical);
+    } else if (route.structuredType === 'WebPage') {
+      assert.equal(page.url, route.canonical);
+      assert.deepEqual(page.breadcrumb?.itemListElement?.map(item => item.item), [origin + '/', origin + '/services', route.canonical]);
+      assert.equal(page.mainEntity?.['@type'], 'Service');
+      assert.equal(page.mainEntity?.provider?.['@id'], origin + '/#organization');
+      assert.equal(page.mainEntity?.url, route.canonical);
     } else {
       assert.equal(page.url, route.canonical);
       const crumbs = page.breadcrumb?.itemListElement;
@@ -70,7 +82,7 @@ for (const route of routes) {
   });
 }
 
-test('Sitemap and robots.txt align with all three published URLs', () => {
+test('Sitemap and robots.txt align with all published URLs', () => {
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
   const robots = readFileSync('dist/robots.txt', 'utf8');
   const locs = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
