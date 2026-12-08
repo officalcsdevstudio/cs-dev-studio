@@ -63,7 +63,7 @@ function RobotViewport() {
   return (
     <div ref={containerRef} data-robot-viewport className="w-full md:w-1/2 h-[320px] md:h-[600px] cursor-grab active:cursor-grabbing">
       <Suspense fallback={<div className="h-full w-full flex justify-center items-center" role="status" aria-label="Loading 3D illustration"><div className="w-10 h-10 rounded-full border-2 border-cyan-500/20 border-t-cyan-400 animate-spin" /></div>}>
-        {shouldLoad ? <RobotHero diagnosticLight={new URLSearchParams(window.location.search).has('perf-light-robot')} diagnosticNoStageShadows={new URLSearchParams(window.location.search).has('perf-no-stage-shadow')} /> : <div className="w-full h-full bg-gradient-to-br from-cyan-500/5 to-purple-500/5" role="img" aria-label="3D robot preview" />}
+        {shouldLoad ? <RobotHero diagnosticLight={new URLSearchParams(window.location.search).has('perf-light-robot')} diagnosticNoStageShadows={new URLSearchParams(window.location.search).has('perf-no-stage-shadow')} diagnosticMode={new URLSearchParams(window.location.search).has('perf-canvas-only') ? 'canvas' : new URLSearchParams(window.location.search).has('perf-model-only') ? 'model' : 'full'} /> : <div className="w-full h-full bg-gradient-to-br from-cyan-500/5 to-purple-500/5" role="img" aria-label="3D robot preview" />}
       </Suspense>
     </div>
   );
