@@ -18,6 +18,17 @@ export function safeReferrer(referrer) {
     return u.origin;
   } catch { return ''; }
 }
+// Expire only Google Analytics cookies belonging to this integration.
+// Try host-only and domain cookies; do not clear unrelated preferences.
+export function clearAnalyticsCookies(doc, id) {
+  if (!validMeasurementId(id)) return;
+  const names = ['_ga', '_ga_' + id.slice(2)];
+  for (const name of names) {
+    for (const domain of ['', '; Domain=www.csdevstudio.com', '; Domain=csdevstudio.com']) {
+      try { doc.cookie = name + '=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; Secure; SameSite=Lax' + domain; } catch { /* storage may be blocked */ }
+    }
+  }
+}
 export function createAnalytics(win, doc, id) {
   let enabled = false, initialized = false, lastPath = null;
   const available = validMeasurementId(id) && win.location.hostname === 'www.csdevstudio.com' && win.location.protocol === 'https:';
@@ -40,6 +51,7 @@ export function createAnalytics(win, doc, id) {
   function accept(path) {
     if (!available) return;
     setChoice('accepted');
+    const wasEnabled = enabled;
     win['ga-disable-' + id] = false;
     enabled = true;
     if (!initialized) {
@@ -54,7 +66,7 @@ export function createAnalytics(win, doc, id) {
       script.async = true;
       script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
       doc.head.appendChild(script);
-    } else {
+    } else if (!wasEnabled) {
       send('consent', 'update', { ...denied, analytics_storage: 'granted' });
     }
     trackPage(path);
@@ -67,6 +79,7 @@ export function createAnalytics(win, doc, id) {
     win['ga-disable-' + id] = true;
     // A previously loaded tag is disabled; a new visit will not load it.
     if (initialized) send('consent', 'update', denied);
+    clearAnalyticsCookies(doc, id);
   }
   function lead() {
     if (!available || !enabled || !publicPath(win.location.pathname)) return;

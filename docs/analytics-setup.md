@@ -1,6 +1,6 @@
 # GA4 rollout — inactive until configured
 
-This draft is disabled without a valid VITE_GA4_MEASUREMENT_ID and on all hosts other than https://www.csdevstudio.com. No new dependency is installed. Analytics is opt-in via the preferences below the footer. The tag is not loaded before acceptance. Decline remains available; it disables subsequent tracking (previously stored cookies are not automatically erased). No advertising consent is granted.
+This draft is disabled without a valid VITE_GA4_MEASUREMENT_ID and on all hosts other than https://www.csdevstudio.com. No new dependency is installed. Analytics is opt-in via the preferences below the footer. The tag is not loaded before acceptance. Decline remains available; it disables subsequent tracking and attempts to expire the standard first-party _ga and stream-specific _ga_<ID> cookies at root path for host/domain scopes. This does not erase historical server data or unrelated cookies. No advertising consent is granted.
 
 ## Property setup (owner action)
 1. In Google Analytics, create a GA4 property named CS Dev Studio, with India time zone and INR if appropriate for the business. Create a Web stream for https://www.csdevstudio.com.
@@ -16,3 +16,6 @@ Manual page_view for six public routes and generate_lead after successful EmailJ
 Run npm run test:analytics, npm run build, npm run test:seo and browser smoke tests. The inactive build is not evidence of enabled tracking performance or consent behavior in real Google Analytics. Run separate enabled-state browser tests and repeat independent PageSpeed after activation. Do not deploy until the property and privacy settings are reviewed.
 
 References: https://developers.google.com/tag-platform/security/guides/consent ; https://developers.google.com/analytics/devguides/collection/ga4/views ; https://support.google.com/analytics/answer/9304153
+
+## Release review
+Google's basic consent mode, manual page views and ga-disable controls were reviewed against https://developers.google.com/tag-platform/security/guides/consent?consentmode=basic and https://developers.google.com/tag-platform/security/guides/privacy. Enhanced Measurement was verified disabled via the connected property on Dec 9 IST. Google signals and other provider-side privacy settings still require owner review; code disables signals and ad personalization for the tag. Real Google network behavior and cookie deletion must be verified in a consented, isolated browser session after release. The footer notice covers analytics only, not a comprehensive business privacy policy.

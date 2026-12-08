@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createAnalytics, publicPath, safeReferrer } from '../src/lib/analytics.js';
+import { createAnalytics, publicPath, safeReferrer, clearAnalyticsCookies } from '../src/lib/analytics.js';
 function fixture(id = 'G-TEST123', hostname = 'www.csdevstudio.com') {
-  const storage = new Map(), scripts = [], win = { location: { hostname, protocol: 'https:', pathname: '/' }, localStorage: { getItem: k => storage.get(k) || null, setItem: (k,v) => storage.set(k,v) } };
-  const doc = { referrer: 'https://example.com/private?email=secret', createElement: () => ({}), head: { appendChild: s => scripts.push(s) } };
+  const storage = new Map(), scripts = [], cookieWrites = [], win = { location: { hostname, protocol: 'https:', pathname: '/' }, localStorage: { getItem: k => storage.get(k) || null, setItem: (k,v) => storage.set(k,v) } };
+  const doc = { set cookie(value) { cookieWrites.push(value); }, referrer: 'https://example.com/private?email=secret', createElement: () => ({}), head: { appendChild: s => scripts.push(s) } };
   const a = createAnalytics(win, doc, id);
-  return { a, win, scripts, events: () => (win.dataLayer || []).map(x=>Array.from(x)) };
+  return { a, win, scripts, cookieWrites, events: () => (win.dataLayer || []).map(x=>Array.from(x)) };
 }
 test('missing ID and preview hosts never load tracking', () => {
   for (const f of [fixture(''), fixture('G-TEST123','preview.vercel.app')]) {
@@ -34,4 +34,18 @@ test('allowlisted route and referrer normalization', () => {
   assert.equal(publicPath('/portfolio/'),'/portfolio'); assert.equal(publicPath('/unknown'),null);
   assert.equal(safeReferrer('https://www.csdevstudio.com/services?name=private'),'https://www.csdevstudio.com/services');
   assert.equal(safeReferrer('javascript:alert(1)'),'');
+});
+test('decline expires only the analytics cookie names for this stream', () => {
+  const f=fixture(); f.a.accept('/'); f.a.decline();
+  assert.equal(f.cookieWrites.length,6);
+  assert.ok(f.cookieWrites.every(x => /^(?:_ga|_ga_TEST123)=; Max-Age=0;/.test(x)));
+  assert.ok(f.cookieWrites.some(x => x.includes('Domain=csdevstudio.com')));
+  assert.ok(f.cookieWrites.some(x => !x.includes('Domain=')));
+  assert.ok(f.cookieWrites.every(x => x.includes('Path=/')));
+});
+test('route navigation does not repeat consent updates', () => {
+  const f=fixture(); f.a.accept('/'); f.a.accept('/services'); f.a.accept('/portfolio');
+  assert.equal(f.events().filter(e=>e[0]==='consent'&&e[1]==='update').length,1);
+  f.a.decline(); f.a.accept('/portfolio');
+  assert.equal(f.events().filter(e=>e[0]==='consent'&&e[1]==='update').length,3);
 });
