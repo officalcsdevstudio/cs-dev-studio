@@ -195,6 +195,16 @@ try {
         const latest = await readState();
         return latest.canvasCount >= 1;
       }, item.name + ' lazy 3D robot canvas', 25000);
+      if (item.name === 'desktop-home') {
+        await until(async () => {
+          const ready = await send('Runtime.evaluate', {
+            expression: '!!document.querySelector("canvas[data-robot-model-ready=true][data-robot-animation-running=true]")',
+            returnByValue: true,
+          });
+          return ready.result.value;
+        }, 'desktop robot model and advancing animation clock', 30000);
+        console.log('PASS desktop-home: loaded GLB and advancing animation clock');
+      }
       await send('Runtime.evaluate', { expression: 'window.scrollTo(0, 0)' });
     } else {
       assert.ok(state.serviceItems >= 3, item.name + ': expected project/service cards');
