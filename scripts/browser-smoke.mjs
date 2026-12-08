@@ -339,13 +339,15 @@ try {
     source: "window.__perfLong=[]; new PerformanceObserver(list => { for (const t of list.getEntries()) window.__perfLong.push({start:t.startTime, duration:t.duration}); }).observe({type:'longtask', buffered:true});",
   });
   const abRuns = [];
-  for (const variant of ['off-1', 'normal-1', 'stage-1', 'light-1', 'off-2', 'normal-2', 'stage-2', 'light-2']) {
+  for (const variant of ['off-1', 'canvas-1', 'model-1', 'normal-1', 'off-2', 'canvas-2', 'model-2', 'normal-2']) {
     const enabled = !variant.startsWith('off');
     const light = variant.startsWith('light');
     const stage = variant.startsWith('stage');
+    const canvas = variant.startsWith('canvas');
+    const model = variant.startsWith('model');
     await send('Network.clearBrowserCache');
     const nav = await send('Page.navigate', {
-      url: origin + (!enabled ? '/?perf-no-robot=1' : light ? '/?perf-light-robot=1' : stage ? '/?perf-no-stage-shadow=1' : '/'),
+      url: origin + (!enabled ? '/?perf-no-robot=1' : canvas ? '/?perf-canvas-only=1' : model ? '/?perf-model-only=1' : light ? '/?perf-light-robot=1' : stage ? '/?perf-no-stage-shadow=1' : '/'),
     });
     assert.ok(!nav.errorText, variant + ': navigation failed');
     await until(async () => {
@@ -366,19 +368,18 @@ try {
   }
   const mean = (items) => Math.round(items.reduce((s, n) => s + n, 0) / items.length);
   const robotNormal = abRuns.filter(r => r.variant.startsWith('normal'));
-  const robotLight = abRuns.filter(r => r.variant.startsWith('light'));
-  const robotStage = abRuns.filter(r => r.variant.startsWith('stage'));
+  const canvasOnly = abRuns.filter(r => r.variant.startsWith('canvas'));
+  const modelOnly = abRuns.filter(r => r.variant.startsWith('model'));
   const robotOff = abRuns.filter(r => r.variant.startsWith('off'));
   const abSummary = {
     note: 'Headless Chrome, 4x CPU throttle, 1365x850 desktop; synthetic long-task blocking, not PageSpeed Lighthouse TBT',
     normalRobotMs: mean(robotNormal.map(r => r.syntheticBlockingMs)),
-    lightRobotMs: mean(robotLight.map(r => r.syntheticBlockingMs)),
-    stageNoShadowMs: mean(robotStage.map(r => r.syntheticBlockingMs)),
+    canvasOnlyMs: mean(canvasOnly.map(r => r.syntheticBlockingMs)),
+    modelWithoutStageMs: mean(modelOnly.map(r => r.syntheticBlockingMs)),
     withoutRobotMs: mean(robotOff.map(r => r.syntheticBlockingMs)),
     normalLongestTaskMs: mean(robotNormal.map(r => r.longestTaskMs)),
-    lightLongestTaskMs: mean(robotLight.map(r => r.longestTaskMs)),
-    stageNoShadowLongestTaskMs: mean(robotStage.map(r => r.longestTaskMs)),
-    withoutRobotLongestTaskMs: mean(robotOff.map(r => r.longestTaskMs)),
+    canvasOnlyLongestTaskMs: mean(canvasOnly.map(r => r.longestTaskMs)),
+    modelWithoutStageLongestTaskMs: mean(modelOnly.map(r => r.longestTaskMs)),
     runs: abRuns,
   };
   mkdirSync('artifacts/performance', { recursive: true });
