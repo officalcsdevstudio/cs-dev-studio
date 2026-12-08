@@ -339,11 +339,12 @@ try {
     source: "window.__perfLong=[]; new PerformanceObserver(list => { for (const t of list.getEntries()) window.__perfLong.push({start:t.startTime, duration:t.duration}); }).observe({type:'longtask', buffered:true});",
   });
   const abRuns = [];
-  for (const variant of ['off-1', 'on-1', 'off-2', 'on-2']) {
-    const enabled = variant.startsWith('on');
+  for (const variant of ['off-1', 'normal-1', 'light-1', 'off-2', 'normal-2', 'light-2']) {
+    const enabled = !variant.startsWith('off');
+    const light = variant.startsWith('light');
     await send('Network.clearBrowserCache');
     const nav = await send('Page.navigate', {
-      url: origin + (enabled ? '/' : '/?perf-no-robot=1'),
+      url: origin + (!enabled ? '/?perf-no-robot=1' : light ? '/?perf-light-robot=1' : '/'),
     });
     assert.ok(!nav.errorText, variant + ': navigation failed');
     await until(async () => {
@@ -363,14 +364,17 @@ try {
     console.log('DESKTOP_AB_RUN ' + JSON.stringify(abRuns.at(-1)));
   }
   const mean = (items) => Math.round(items.reduce((s, n) => s + n, 0) / items.length);
-  const robotOn = abRuns.filter(r => r.variant.startsWith('on'));
+  const robotNormal = abRuns.filter(r => r.variant.startsWith('normal'));
+  const robotLight = abRuns.filter(r => r.variant.startsWith('light'));
   const robotOff = abRuns.filter(r => r.variant.startsWith('off'));
   const abSummary = {
     note: 'Headless Chrome, 4x CPU throttle, 1365x850 desktop; synthetic long-task blocking, not PageSpeed Lighthouse TBT',
-    withRobotMs: mean(robotOn.map(r => r.syntheticBlockingMs)),
+    normalRobotMs: mean(robotNormal.map(r => r.syntheticBlockingMs)),
+    lightRobotMs: mean(robotLight.map(r => r.syntheticBlockingMs)),
     withoutRobotMs: mean(robotOff.map(r => r.syntheticBlockingMs)),
-    longestWithRobotMs: mean(robotOn.map(r => r.longestTaskMs)),
-    longestWithoutRobotMs: mean(robotOff.map(r => r.longestTaskMs)),
+    normalLongestTaskMs: mean(robotNormal.map(r => r.longestTaskMs)),
+    lightLongestTaskMs: mean(robotLight.map(r => r.longestTaskMs)),
+    withoutRobotLongestTaskMs: mean(robotOff.map(r => r.longestTaskMs)),
     runs: abRuns,
   };
   mkdirSync('artifacts/performance', { recursive: true });
