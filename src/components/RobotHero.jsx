@@ -18,13 +18,13 @@ function RobotModel(props) {
 
 // Imported only when the robot enters the viewport. This keeps Three.js,
 // WebGL setup, the GLB and the environment textures out of the critical route.
-export default function RobotHero({ diagnosticLight = false }) {
+export default function RobotHero({ diagnosticLight = false, diagnosticNoStageShadows = false }) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   return (
     <Canvas dpr={diagnosticLight ? [1, 1] : [1, 1.5]} shadows={!diagnosticLight} gl={diagnosticLight ? { antialias: false, powerPreference: "low-power" } : undefined} camera={{ fov: 45 }} aria-label="Interactive 3D robot illustration">
       <Suspense fallback={null}>
         <PresentationControls speed={1.5} global zoom={0.8} polar={[-0.1, Math.PI / 4]}>
-          <Stage environment="city" intensity={0.5} contactShadow={false}>
+          <Stage environment="city" intensity={0.5} contactShadow={false} shadows={diagnosticNoStageShadows ? false : undefined}>
             <RobotModel scale={0.01} />
           </Stage>
         </PresentationControls>
