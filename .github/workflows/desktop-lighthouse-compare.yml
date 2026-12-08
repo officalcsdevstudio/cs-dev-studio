@@ -79,6 +79,23 @@ jobs:
           console.log(summary);
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary+'\n');
           JS
+      - name: Identify actual WebGL renderer using Lighthouse Chrome flags
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p lighthouse-reports
+          CHROME="$(command -v google-chrome || command -v chromium)"
+          cat > "$RUNNER_TEMP/webgl-probe.html" <<'HTML'
+          <!doctype html><meta charset="utf-8"><pre id="result"></pre><script>
+          const gl = document.createElement('canvas').getContext('webgl2');
+          const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+          const info = {webgl2: !!gl, vendor: ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : null, renderer: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : null, maskedRenderer: gl ? gl.getParameter(gl.RENDERER) : null};
+          document.getElementById('result').textContent = JSON.stringify(info);
+          </script>
+          HTML
+          timeout 45 "$CHROME" --headless=new --no-sandbox --disable-dev-shm-usage --enable-unsafe-swiftshader --user-data-dir="$RUNNER_TEMP/webgl-probe-profile" --dump-dom "file://$RUNNER_TEMP/webgl-probe.html" > lighthouse-reports/webgl-renderer.html
+          grep '<pre id="result">' lighthouse-reports/webgl-renderer.html
       - uses: actions/upload-artifact@v4
         if: always()
         with:
