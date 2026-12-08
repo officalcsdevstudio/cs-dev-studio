@@ -1,3 +1,4 @@
+import { recordLead } from '../lib/analytics';
 import { useState, Suspense, useEffect, useRef, lazy } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -124,6 +125,7 @@ const ContactSection = () => {
       // EmailJS is not needed for rendering the page; fetch it only on a real send.
       const { default: emailjs } = await import('@emailjs/browser');
       await emailjs.send(serviceID, templateID, templateParams, publicKey);
+      recordLead();
       setStatusMessage({
         type: 'success',
         text: 'Thank you! Your message was submitted. We will get back to you soon.'

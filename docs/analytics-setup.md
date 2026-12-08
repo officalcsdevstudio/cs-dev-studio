@@ -1,0 +1,18 @@
+# GA4 rollout — inactive until configured
+
+This draft is disabled without a valid VITE_GA4_MEASUREMENT_ID and on all hosts other than https://www.csdevstudio.com. No new dependency is installed. Analytics is opt-in via the preferences below the footer. The tag is not loaded before acceptance. Decline remains available; it disables subsequent tracking (previously stored cookies are not automatically erased). No advertising consent is granted.
+
+## Property setup (owner action)
+1. In Google Analytics, create a GA4 property named CS Dev Studio, with India time zone and INR if appropriate for the business. Create a Web stream for https://www.csdevstudio.com.
+2. Turn off Enhanced Measurement for this manual tracking design (including history-change page views and form interactions). Disable Google signals and review data sharing, retention, privacy notices and applicable consent requirements before release.
+3. Copy the stream Measurement ID beginning G-. Set VITE_GA4_MEASUREMENT_ID in Vercel Production only after review. This ID is public, not an API secret. Do not add a fake ID.
+4. Connect the property through OpenSEO integrations. After production deployment, verify with Tag Assistant, browser network and GA4 Realtime/DebugView: no requests before consent, one page_view per route, no query/hash/form contents in custom events, no events after decline, and no preview traffic.
+5. Mark generate_lead as a key event after verifying an accepted test enquiry. This event means EmailJS accepted the send, not confirmed inbox delivery. Do not send a real customer message just to test it.
+
+## Scope
+Manual page_view for six public routes and generate_lead after successful EmailJS submission. No form data is passed to the analytics module. Referrers are reduced to origin or known internal path; campaign query parameters are intentionally omitted from custom events, which limits attribution. Review provider-side automatic collection in the configured stream before launch. Do not claim legal compliance from this draft alone.
+
+## Test gates
+Run npm run test:analytics, npm run build, npm run test:seo and browser smoke tests. The inactive build is not evidence of enabled tracking performance or consent behavior in real Google Analytics. Run separate enabled-state browser tests and repeat independent PageSpeed after activation. Do not deploy until the property and privacy settings are reviewed.
+
+References: https://developers.google.com/tag-platform/security/guides/consent ; https://developers.google.com/analytics/devguides/collection/ga4/views ; https://support.google.com/analytics/answer/9304153

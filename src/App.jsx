@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import RouteSEO from './components/RouteSEO';
+import AnalyticsConsent from './components/AnalyticsConsent';
 
 const Home = lazy(() => import('./pages/Home'));
 const AllServices = lazy(() => import('./pages/AllServices'));
@@ -47,6 +48,7 @@ export default function App() {
           </Routes>
         </Suspense>
         <Footer />
+        <AnalyticsConsent />
       </div>
     </Router>
   );
