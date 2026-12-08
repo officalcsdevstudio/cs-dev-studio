@@ -12,6 +12,9 @@ export default defineConfig({
       input: {
         home: fileURLToPath(new URL('./index.html', import.meta.url)),
         services: fileURLToPath(new URL('./services/index.html', import.meta.url)),
+        flutterService: fileURLToPath(new URL('./services/flutter-app-development/index.html', import.meta.url)),
+        androidService: fileURLToPath(new URL('./services/android-app-development/index.html', import.meta.url)),
+        webService: fileURLToPath(new URL('./services/web-development/index.html', import.meta.url)),
         portfolio: fileURLToPath(new URL('./portfolio/index.html', import.meta.url)),
       },
     },

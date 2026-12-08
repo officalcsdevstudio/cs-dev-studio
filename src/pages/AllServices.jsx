@@ -6,18 +6,21 @@ const services = [
     title: 'Custom Android App Development',
     description: 'Plan and develop Android applications tailored to business workflows, customer experiences and device requirements. We work with native Android tools when platform-specific functionality matters.',
     tech: 'Kotlin · Java · Jetpack Compose · Android Studio',
+    href: '/services/android-app-development',
     icon: '📱',
   },
   {
     title: 'Flutter App Development',
     description: 'Build cross-platform mobile interfaces with Flutter and Dart. Share a core codebase across supported devices while designing navigation, forms and integrations for real users.',
     tech: 'Flutter · Dart · Cross-platform UI',
+    href: '/services/flutter-app-development',
     icon: '🔁',
   },
   {
     title: 'Responsive Website & Web App Development',
     description: 'Create business websites and web applications that work across phones, tablets and desktop screens, with accessible navigation, clear content and maintainable front-end components.',
     tech: 'React · JavaScript · Tailwind CSS · Node.js',
+    href: '/services/web-development',
     icon: '💻',
   },
   {
@@ -65,6 +68,9 @@ export default function AllServices() {
               <h2 className="text-2xl font-bold mb-4 text-white">{service.title}</h2>
               <p className="text-gray-300 text-sm leading-relaxed">{service.description}</p>
             </div>
+            {service.href && (
+              <Link to={service.href} className="text-cyan-300 font-semibold underline underline-offset-4 hover:text-white">Explore {service.title}</Link>
+            )}
             <p className="text-xs font-semibold text-cyan-300 bg-cyan-400/10 border border-cyan-400/20 px-4 py-3 rounded-xl">
               <span className="sr-only">Technologies: </span>{service.tech}
             </p>

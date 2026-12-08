@@ -16,6 +16,30 @@
     {
       "source": "/portfolio/",
       "destination": "/portfolio/index.html"
+    },
+    {
+      "source": "/services/flutter-app-development",
+      "destination": "/services/flutter-app-development/index.html"
+    },
+    {
+      "source": "/services/flutter-app-development/",
+      "destination": "/services/flutter-app-development/index.html"
+    },
+    {
+      "source": "/services/android-app-development",
+      "destination": "/services/android-app-development/index.html"
+    },
+    {
+      "source": "/services/android-app-development/",
+      "destination": "/services/android-app-development/index.html"
+    },
+    {
+      "source": "/services/web-development",
+      "destination": "/services/web-development/index.html"
+    },
+    {
+      "source": "/services/web-development/",
+      "destination": "/services/web-development/index.html"
     }
   ]
 }
