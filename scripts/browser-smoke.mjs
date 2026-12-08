@@ -118,9 +118,15 @@ try {
   const cases = [
     { name: 'desktop-home', path: '/', width: 1365, height: 850, title: 'Custom Android Apps, Flutter & Web Development | CS Dev Studio', heading: /Custom Android Apps/ },
     { name: 'desktop-services', path: '/services', width: 1365, height: 850, title: 'Android, Flutter & Web Development Services | CS Dev Studio', heading: /Development Services/ },
+    { name: 'desktop-flutter', path: '/services/flutter-app-development', width: 1365, height: 850, title: 'Flutter App Development Services in India | CS Dev Studio', heading: /Flutter App Development/ },
+    { name: 'desktop-android', path: '/services/android-app-development', width: 1365, height: 850, title: 'Custom Android App Development Services in India | CS Dev Studio', heading: /Android App Development/ },
+    { name: 'desktop-web', path: '/services/web-development', width: 1365, height: 850, title: 'Business Website Development Services in India | CS Dev Studio', heading: /Website Development/ },
     { name: 'desktop-portfolio', path: '/portfolio', width: 1365, height: 850, title: 'App & Website Development Projects | CS Dev Studio', heading: /Project Work/ },
     { name: 'mobile-home', path: '/', width: 390, height: 844, title: 'Custom Android Apps, Flutter & Web Development | CS Dev Studio', heading: /Custom Android Apps/ },
     { name: 'mobile-services', path: '/services', width: 390, height: 844, title: 'Android, Flutter & Web Development Services | CS Dev Studio', heading: /Development Services/ },
+    { name: 'mobile-flutter', path: '/services/flutter-app-development', width: 390, height: 844, title: 'Flutter App Development Services in India | CS Dev Studio', heading: /Flutter App Development/ },
+    { name: 'mobile-android', path: '/services/android-app-development', width: 390, height: 844, title: 'Custom Android App Development Services in India | CS Dev Studio', heading: /Android App Development/ },
+    { name: 'mobile-web', path: '/services/web-development', width: 390, height: 844, title: 'Business Website Development Services in India | CS Dev Studio', heading: /Website Development/ },
     { name: 'mobile-portfolio', path: '/portfolio', width: 390, height: 844, title: 'App & Website Development Projects | CS Dev Studio', heading: /Project Work/ },
   ];
 
@@ -162,6 +168,26 @@ try {
     assert.ok(navigationState.links.includes('/services'), item.name + ': services navigation link missing');
     assert.ok(navigationState.links.includes('/portfolio'), item.name + ': portfolio navigation link missing');
     assert.ok(navigationState.links.includes('/#contact'), item.name + ': contact navigation link missing');
+
+    if (item.path.startsWith('/services/')) {
+      assert.equal(state.canvasCount, 0, item.name + ': service pages must not mount WebGL');
+      const seo = await send('Runtime.evaluate', {
+        expression: '({canonical: document.querySelector("link[rel=canonical]")?.href, h1Count: document.querySelectorAll("h1").length, contact: Array.from(document.querySelectorAll("main a")).some(a=>a.getAttribute("href")==="/#contact")})',
+        returnByValue: true,
+      });
+      assert.equal(seo.result.value.canonical, 'https://www.csdevstudio.com' + item.path);
+      assert.equal(seo.result.value.h1Count, 1);
+      assert.ok(seo.result.value.contact, item.name + ': missing contact CTA');
+    }
+    if (item.path === '/services') {
+      const internal = await send('Runtime.evaluate', {
+        expression: 'Array.from(document.querySelectorAll("main a")).map(a=>a.getAttribute("href"))',
+        returnByValue: true,
+      });
+      for (const slug of ['flutter-app-development','android-app-development','web-development']) {
+        assert.ok(internal.result.value.includes('/services/' + slug), item.name + ': missing service link ' + slug);
+      }
+    }
 
     if (item.name === 'desktop-home') {
       // Capture the passive startup window, not just an interaction-driven smoke test.

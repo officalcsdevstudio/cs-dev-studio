@@ -36,6 +36,12 @@ const routes = [
     canonical: origin + '/services/android-app-development',
     structuredType: 'WebPage',
   },
+  {
+    path: 'dist/services/web-development/index.html',
+    title: 'Business Website Development Services in India | CS Dev Studio',
+    canonical: origin + '/services/web-development',
+    structuredType: 'WebPage',
+  },
 ];
 
 const descriptions = new Set();

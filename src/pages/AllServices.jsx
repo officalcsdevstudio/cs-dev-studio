@@ -20,6 +20,7 @@ const services = [
     title: 'Responsive Website & Web App Development',
     description: 'Create business websites and web applications that work across phones, tablets and desktop screens, with accessible navigation, clear content and maintainable front-end components.',
     tech: 'React · JavaScript · Tailwind CSS · Node.js',
+    href: '/services/web-development',
     icon: '💻',
   },
   {
