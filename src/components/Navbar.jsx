@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 // The FAQ widget is only needed after a visitor opens Quick Help.
 const AIChatbot = lazy(() => import('./AIChatbot'));
@@ -7,6 +7,14 @@ export default function Navbar() {
   const location = useLocation();
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const desktopHelpRef = useRef(null);
+  const mobileMenuRef = useRef(null);
+  const closeHelp = useCallback(() => {
+    setIsChatOpen(false);
+    const desktop = desktopHelpRef.current;
+    const target = desktop?.getClientRects().length ? desktop : mobileMenuRef.current;
+    target?.focus();
+  }, []);
 
   useEffect(() => {
     if (location.pathname !== '/' || !location.hash) return;
@@ -69,12 +77,13 @@ export default function Navbar() {
           ))}
         </div>
 
-        <button type="button" onClick={openHelp} className="hidden md:flex items-center gap-2 bg-cyan-500 hover:bg-cyan-400 text-slate-900 px-5 py-2.5 rounded-full font-bold transition-all">
+        <button type="button" ref={desktopHelpRef} aria-haspopup="dialog" aria-expanded={isChatOpen} onClick={openHelp} className="hidden md:flex items-center gap-2 bg-cyan-500 hover:bg-cyan-400 text-slate-900 px-5 py-2.5 rounded-full font-bold transition-all">
           <span aria-hidden="true">✦</span> Quick Help
         </button>
 
         <button
           type="button"
+          ref={mobileMenuRef}
           aria-controls="mobile-primary-nav"
           aria-expanded={isMobileMenuOpen}
           aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -93,7 +102,7 @@ export default function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <button type="button" onClick={openHelp} className="bg-cyan-500 text-slate-900 px-6 py-3.5 rounded-xl font-bold hover:bg-cyan-400">
+            <button type="button" aria-haspopup="dialog" onClick={openHelp} className="bg-cyan-500 text-slate-900 px-6 py-3.5 rounded-xl font-bold hover:bg-cyan-400">
               Quick Help
             </button>
           </div>
@@ -101,7 +110,7 @@ export default function Navbar() {
       </nav>
       {isChatOpen && (
         <Suspense fallback={null}>
-          <AIChatbot isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
+          <AIChatbot isOpen={isChatOpen} onClose={closeHelp} />
         </Suspense>
       )}
     </>
