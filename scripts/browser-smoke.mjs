@@ -339,16 +339,18 @@ try {
     source: "window.__perfLong=[]; new PerformanceObserver(list => { for (const t of list.getEntries()) window.__perfLong.push({start:t.startTime, duration:t.duration}); }).observe({type:'longtask', buffered:true});",
   });
   const abRuns = [];
-  for (const variant of ['off-1', 'model-1', 'normal-1', 'optimized-1', 'optimized-2', 'normal-2']) {
+  for (const variant of ['normal-1', 'direct-1', 'smallenv-1', 'direct-2', 'smallenv-2', 'normal-2']) {
     const enabled = !variant.startsWith('off');
     const light = variant.startsWith('light');
     const stage = variant.startsWith('stage');
     const canvas = variant.startsWith('canvas');
     const model = variant.startsWith('model');
     const optimized = variant.startsWith('optimized');
+    const direct = variant.startsWith('direct');
+    const smallenv = variant.startsWith('smallenv');
     await send('Network.clearBrowserCache');
     const nav = await send('Page.navigate', {
-      url: origin + (!enabled ? '/?perf-no-robot=1' : canvas ? '/?perf-canvas-only=1' : model ? '/?perf-model-only=1' : optimized ? '/?perf-stage-lite=1' : light ? '/?perf-light-robot=1' : stage ? '/?perf-no-stage-shadow=1' : '/'),
+      url: origin + (!enabled ? '/?perf-no-robot=1' : canvas ? '/?perf-canvas-only=1' : model ? '/?perf-model-only=1' : direct ? '/?perf-stage-direct=1' : smallenv ? '/?perf-stage-small-env=1' : optimized ? '/?perf-stage-lite=1' : light ? '/?perf-light-robot=1' : stage ? '/?perf-no-stage-shadow=1' : '/'),
     });
     assert.ok(!nav.errorText, variant + ': navigation failed');
     await until(async () => {
@@ -373,7 +375,7 @@ try {
         return ready.result.value;
       }, variant + ': loaded robot model', 30000);
     }
-    if (optimized || variant.startsWith('normal')) {
+    if (optimized || direct || smallenv || variant.startsWith('normal')) {
       const shot = await send('Page.captureScreenshot', {format:'png', captureBeyondViewport:false});
       writeFileSync('artifacts/screenshots/desktop-robot-' + variant + '.png', Buffer.from(shot.data, 'base64'));
     }
@@ -389,13 +391,15 @@ try {
     note: 'Headless Chrome, 4x CPU throttle, 1365x850 desktop; synthetic long-task blocking, not PageSpeed Lighthouse TBT',
     normalRobotMs: mean(robotNormal.map(r => r.syntheticBlockingMs)),
     canvasOnlyMs: canvasOnly.length ? mean(canvasOnly.map(r => r.syntheticBlockingMs)) : null,
-    optimizedStageMs: mean(abRuns.filter(r => r.variant.startsWith('optimized')).map(r => r.syntheticBlockingMs)),
-    modelWithoutStageMs: mean(modelOnly.map(r => r.syntheticBlockingMs)),
-    withoutRobotMs: mean(robotOff.map(r => r.syntheticBlockingMs)),
+    directStageMs: mean(abRuns.filter(r => r.variant.startsWith('direct')).map(r => r.syntheticBlockingMs)),
+    smallEnvironmentMs: mean(abRuns.filter(r => r.variant.startsWith('smallenv')).map(r => r.syntheticBlockingMs)),
+    modelWithoutStageMs: modelOnly.length ? mean(modelOnly.map(r => r.syntheticBlockingMs)) : null,
+    withoutRobotMs: robotOff.length ? mean(robotOff.map(r => r.syntheticBlockingMs)) : null,
     normalLongestTaskMs: mean(robotNormal.map(r => r.longestTaskMs)),
     canvasOnlyLongestTaskMs: canvasOnly.length ? mean(canvasOnly.map(r => r.longestTaskMs)) : null,
-    optimizedStageLongestTaskMs: mean(abRuns.filter(r => r.variant.startsWith('optimized')).map(r => r.longestTaskMs)),
-    modelWithoutStageLongestTaskMs: mean(modelOnly.map(r => r.longestTaskMs)),
+    directStageLongestTaskMs: mean(abRuns.filter(r => r.variant.startsWith('direct')).map(r => r.longestTaskMs)),
+    smallEnvironmentLongestTaskMs: mean(abRuns.filter(r => r.variant.startsWith('smallenv')).map(r => r.longestTaskMs)),
+    modelWithoutStageLongestTaskMs: modelOnly.length ? mean(modelOnly.map(r => r.longestTaskMs)) : null,
     runs: abRuns,
   };
   mkdirSync('artifacts/performance', { recursive: true });
