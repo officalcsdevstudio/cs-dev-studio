@@ -1,11 +1,62 @@
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef } from 'react';
+import { MeshLambertMaterial } from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF, Stage, PresentationControls, useAnimations } from '@react-three/drei';
 
-function RobotModel(props) {
+function RobotModel({ lightweightMaterials = false, ...props }) {
   const { scene, animations } = useGLTF('/robot.glb');
   const { actions, names } = useAnimations(animations, scene);
   const canvas = useThree(state => state.gl.domElement);
+  // Experimental desktop path: use cheaper lighting only for diffuse, rough
+  // surfaces. Keep metallic, glossy and special materials on the original PBR
+  // shader. Restore cached GLTF materials on unmount; mobile stays untouched.
+  useLayoutEffect(() => {
+    if (!lightweightMaterials) return;
+    const originals = new Map();
+    const replacements = new Map();
+    const simplify = material => {
+      if (!material?.isMeshStandardMaterial || material.isMeshPhysicalMaterial ||
+          material.metalness > 0.05 || material.roughness < 0.45 ||
+          material.normalMap || material.roughnessMap || material.metalnessMap ||
+          material.transparent || material.alphaTest > 0) return material;
+      if (replacements.has(material)) return replacements.get(material);
+      const replacement = new MeshLambertMaterial({
+        name: material.name,
+        color: material.color,
+        map: material.map,
+        emissive: material.emissive,
+        emissiveMap: material.emissiveMap,
+        emissiveIntensity: material.emissiveIntensity,
+        side: material.side,
+        opacity: material.opacity,
+        vertexColors: material.vertexColors,
+        aoMap: material.aoMap,
+        aoMapIntensity: material.aoMapIntensity,
+        lightMap: material.lightMap,
+        lightMapIntensity: material.lightMapIntensity,
+        depthWrite: material.depthWrite,
+        depthTest: material.depthTest,
+        toneMapped: material.toneMapped,
+      });
+      replacements.set(material, replacement);
+      return replacement;
+    };
+    scene.traverse(object => {
+      if (!object.isMesh || !object.material) return;
+      const original = object.material;
+      const replacement = Array.isArray(original) ? original.map(simplify) : simplify(original);
+      if (Array.isArray(original) ? replacement.some((m,i) => m !== original[i]) : replacement !== original) {
+        originals.set(object, original);
+        object.material = replacement;
+      }
+    });
+    canvas.dataset.robotLightweightMaterials = String(replacements.size);
+    return () => {
+      for (const [object, material] of originals) object.material = material;
+      for (const material of replacements.values()) material.dispose();
+      delete canvas.dataset.robotLightweightMaterials;
+    };
+  }, [scene, canvas, lightweightMaterials]);
   useEffect(() => {
     canvas.dataset.robotModelReady = 'true';
     return () => { delete canvas.dataset.robotModelReady; };
@@ -76,7 +127,7 @@ export default function RobotHero() {
         <PresentationControls speed={1.5} global zoom={0.8} polar={[-0.1, Math.PI / 4]}>
           {desktop ? <>
             <Stage environment={null} intensity={0.5} shadows={false}>
-              <RobotModel scale={0.01} />
+              <RobotModel scale={0.01} lightweightMaterials />
             </Stage>
             <hemisphereLight args={['#d9e5ff', '#7a8191', 0.8]} />
           </> : <Stage environment="city" intensity={0.5} contactShadow={false}>
