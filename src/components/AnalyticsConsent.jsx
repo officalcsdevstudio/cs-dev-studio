@@ -3,12 +3,12 @@ import { useLocation } from 'react-router-dom';
 import { analytics } from '../lib/analytics';
 
 export default function AnalyticsConsent() {
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const [choice, setChoice] = useState(() => analytics?.choice());
   useEffect(() => {
     if (!analytics?.available || choice !== 'accepted') return;
     analytics.accept(pathname);
-  }, [pathname, choice]);
+  }, [pathname, search, hash, choice]);
   if (!analytics?.available) return null;
   const accept = () => { setChoice('accepted'); };
   const decline = () => { analytics.decline(); setChoice('declined'); };

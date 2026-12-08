@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createAnalytics, publicPath, safeReferrer, clearAnalyticsCookies } from '../src/lib/analytics.js';
-function fixture(id = 'G-TEST123', hostname = 'www.csdevstudio.com') {
+import { createAnalytics, publicPath, safeReferrer, clearAnalyticsCookies, safeMeasurementContext } from '../src/lib/analytics.js';
+function fixture(id = 'G-TEST123', hostname = 'www.csdevstudio.com', referrer = 'https://example.com/') {
   const storage = new Map(), scripts = [], cookieWrites = [], win = { location: { hostname, protocol: 'https:', pathname: '/' }, localStorage: { getItem: k => storage.get(k) || null, setItem: (k,v) => storage.set(k,v) } };
-  const doc = { set cookie(value) { cookieWrites.push(value); }, referrer: 'https://example.com/private?email=secret', createElement: () => ({}), head: { appendChild: s => scripts.push(s) } };
+  const doc = { set cookie(value) { cookieWrites.push(value); }, referrer, createElement: () => ({}), head: { appendChild: s => scripts.push(s) } };
   const a = createAnalytics(win, doc, id);
   return { a, win, scripts, cookieWrites, events: () => (win.dataLayer || []).map(x=>Array.from(x)) };
 }
@@ -48,4 +48,28 @@ test('route navigation does not repeat consent updates', () => {
   assert.equal(f.events().filter(e=>e[0]==='consent'&&e[1]==='update').length,1);
   f.a.decline(); f.a.accept('/portfolio');
   assert.equal(f.events().filter(e=>e[0]==='consent'&&e[1]==='update').length,3);
+});
+test('unsafe initial URL cannot load the real tag even after consent', () => {
+  const f=fixture();
+  f.win.location.search='?email=private-test';
+  f.a.accept('/'); f.a.trackPage('/'); f.a.lead();
+  assert.equal(f.a.choice(),'accepted');
+  assert.equal(f.scripts.length,0); assert.equal(f.events().length,0);
+  f.win.location.search='';
+  f.a.accept('/'); assert.equal(f.scripts.length,1);
+  f.win.location.hash='#private-test';
+  f.a.accept('/'); const count=f.events().length;
+  f.a.lead(); assert.equal(f.events().length,count);
+  assert.equal(f.win['ga-disable-G-TEST123'],true);
+  f.win.location.hash='#contact'; f.a.accept('/');
+  assert.equal(f.win['ga-disable-G-TEST123'],false);
+});
+test('referrer and route guard prevents initialization on potentially private context', () => {
+  for (const ref of ['https://example.com/private?email=secret','https://example.com/private','https://www.csdevstudio.com/services?email=secret']) {
+    const f=fixture('G-TEST123','www.csdevstudio.com',ref);
+    f.a.accept('/'); assert.equal(f.scripts.length,0);
+  }
+  const f=fixture(); f.win.location.pathname='/unknown'; f.a.accept('/unknown');
+  assert.equal(f.scripts.length,0);
+  assert.equal(safeMeasurementContext({pathname:'/',hash:'#contact'},'https://example.com/'),true);
 });

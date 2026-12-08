@@ -18,6 +18,21 @@ export function safeReferrer(referrer) {
     return u.origin;
   } catch { return ''; }
 }
+// A real-tag isolation test found that Google could use the raw URL despite
+// explicit page_location. Never initialize on a query or arbitrary fragment.
+export function safeMeasurementContext(location, referrer = '') {
+  const path = publicPath(location.pathname);
+  if (!path || location.search) return false;
+  if (location.hash && !(path === '/' && ['#contact', '#services', '#portfolio'].includes(location.hash))) return false;
+  if (referrer) {
+    try {
+      const u = new URL(referrer);
+      if (u.search || u.hash || !safeReferrer(referrer)) return false;
+      if (u.origin !== origin && u.pathname !== '/') return false;
+    } catch { return false; }
+  }
+  return true;
+}
 // Expire only Google Analytics cookies belonging to this integration.
 // Try host-only and domain cookies; do not clear unrelated preferences.
 export function clearAnalyticsCookies(doc, id) {
@@ -39,9 +54,12 @@ export function createAnalytics(win, doc, id) {
   function setChoice(value) {
     try { win.localStorage.setItem(CONSENT_KEY, value); } catch { /* remain session-only */ }
   }
+  function permitted(path) {
+    return !!publicPath(path) && safeMeasurementContext(win.location, doc.referrer);
+  }
   function trackPage(path) {
     const clean = publicPath(path);
-    if (!available || !enabled || !clean || clean === lastPath) return;
+    if (!available || !enabled || !clean || clean === lastPath || !permitted(path)) return;
     const previous = lastPath;
     lastPath = clean;
     const values = { page_location: origin + clean, page_referrer: previous ? origin + previous : safeReferrer(doc.referrer), send_to: id };
@@ -51,6 +69,12 @@ export function createAnalytics(win, doc, id) {
   function accept(path) {
     if (!available) return;
     setChoice('accepted');
+    if (!permitted(path)) {
+      enabled = false;
+      lastPath = null;
+      win['ga-disable-' + id] = true;
+      return;
+    }
     const wasEnabled = enabled;
     win['ga-disable-' + id] = false;
     enabled = true;
@@ -60,10 +84,12 @@ export function createAnalytics(win, doc, id) {
       win.gtag = win.gtag || function () { win.dataLayer.push(arguments); };
       send('consent', 'default', denied);
       send('consent', 'update', { ...denied, analytics_storage: 'granted' });
+      send('set', { page_location: origin + publicPath(path), page_referrer: safeReferrer(doc.referrer) });
       send('js', new Date());
       send('config', id, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false, page_location: origin + (publicPath(path) || '/'), page_referrer: safeReferrer(doc.referrer) });
       const script = doc.createElement('script');
       script.async = true;
+      script.referrerPolicy = 'no-referrer';
       script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
       doc.head.appendChild(script);
     } else if (!wasEnabled) {
@@ -82,7 +108,7 @@ export function createAnalytics(win, doc, id) {
     clearAnalyticsCookies(doc, id);
   }
   function lead() {
-    if (!available || !enabled || !publicPath(win.location.pathname)) return;
+    if (!available || !enabled || !permitted(win.location.pathname)) return;
     // No name, email, message, service selection or form contents.
     send('event', 'generate_lead', { send_to: id, page_location: origin + publicPath(win.location.pathname) });
   }
