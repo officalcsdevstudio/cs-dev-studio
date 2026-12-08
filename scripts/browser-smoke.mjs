@@ -157,6 +157,29 @@ try {
     assert.ok(navigationState.links.includes('/portfolio'), item.name + ': portfolio navigation link missing');
     assert.ok(navigationState.links.includes('/#contact'), item.name + ': contact navigation link missing');
 
+    if (item.name === 'desktop-home') {
+      // The help widget is shipped separately and must still open on demand.
+      const initialHelp = await send('Runtime.evaluate', {
+        expression: '!!document.getElementById("quick-help-heading")',
+        returnByValue: true,
+      });
+      assert.equal(initialHelp.result.value, false, 'FAQ must not mount until opened');
+      await send('Runtime.evaluate', {
+        expression: '[...document.querySelectorAll("button")].find((button) => button.textContent?.includes("Quick Help"))?.click()',
+      });
+      await until(async () => {
+        const result = await send('Runtime.evaluate', {
+          expression: '!!document.getElementById("quick-help-heading")',
+          returnByValue: true,
+        });
+        return result.result.value;
+      }, 'on-demand Quick Help dialog');
+      await send('Runtime.evaluate', {
+        expression: "document.querySelector('button[aria-label=\"Close quick help\"]')?.click()",
+      });
+      console.log('PASS desktop-home: on-demand Quick Help widget opens and closes');
+    }
+
     if (item.path === '/') {
       assert.ok(state.form && state.emailInput && state.sendButton, item.name + ': contact form fields missing');
       // The expensive 3D module is lazy: it must mount when scrolled into view.

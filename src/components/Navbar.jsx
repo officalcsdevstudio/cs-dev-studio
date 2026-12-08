@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import AIChatbot from './AIChatbot';
+// The FAQ widget is only needed after a visitor opens Quick Help.
+const AIChatbot = lazy(() => import('./AIChatbot'));
 
 export default function Navbar() {
   const location = useLocation();
@@ -98,7 +99,11 @@ export default function Navbar() {
           </div>
         )}
       </nav>
-      <AIChatbot isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
+      {isChatOpen && (
+        <Suspense fallback={null}>
+          <AIChatbot isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 }

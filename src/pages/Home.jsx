@@ -1,7 +1,5 @@
 import { useState, Suspense, useEffect, useRef, lazy } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import emailjs from '@emailjs/browser';
 
 // The WebGL stack and large robot model are loaded only when visible.
 const RobotHero = lazy(() => import('../components/RobotHero'));
@@ -104,6 +102,8 @@ const ContactSection = () => {
 
     try {
       // EmailJS acceptance does not prove inbox delivery.
+      // EmailJS is not needed for rendering the page; fetch it only on a real send.
+      const { default: emailjs } = await import('@emailjs/browser');
       await emailjs.send(serviceID, templateID, templateParams, publicKey);
       setStatusMessage({
         type: 'success',
@@ -289,11 +289,7 @@ export default function Home() {
   ];
 
   return (
-    <motion.div
-      initial={false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-    >
+    <div>
       <main className="flex flex-col md:flex-row items-center justify-between w-full px-6 md:px-12 lg:px-20 xl:px-32 py-12 md:py-20 min-h-[80vh] relative z-10">
         <div className="w-full md:w-1/2 space-y-6 mt-10 md:mt-0">
           <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold leading-tight">
@@ -356,6 +352,6 @@ export default function Home() {
       </section>
 
       <ContactSection />
-    </motion.div>
+    </div>
   );
 }
