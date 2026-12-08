@@ -157,8 +157,13 @@ function DesktopRenderBudget() {
 export default function RobotHero() {
   const desktop = window.matchMedia('(min-width: 768px)').matches;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return <Canvas dpr={desktop ? 1 : [1, 1.5]} shadows={!desktop} camera={{ fov:45 }} aria-label="Interactive 3D robot illustration">
+    <RobotScene desktop={desktop} reducedMotion={reducedMotion} />
+  </Canvas>;
+}
+export function RobotScene({desktop, reducedMotion}) {
   return (
-    <Canvas dpr={desktop ? 1 : [1, 1.5]} shadows={!desktop} camera={{ fov: 45 }} aria-label="Interactive 3D robot illustration">
+    <>
       {desktop && <DesktopRenderBudget />}
       <Suspense fallback={null}>
         <PresentationControls speed={1.5} global zoom={0.8} polar={[-0.1, Math.PI / 4]}>
@@ -173,6 +178,6 @@ export default function RobotHero() {
         </PresentationControls>
       </Suspense>
       <OrbitControls enableZoom={false} autoRotate={!reducedMotion} autoRotateSpeed={0.8} />
-    </Canvas>
+    </>
   );
 }

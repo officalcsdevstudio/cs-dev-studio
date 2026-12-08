@@ -1,3 +1,14 @@
 @import "tailwindcss/base";
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
+/* Pre-rasterized desktop star layers reduce gradient paint work. Keep the
+   original mobile background and the same layer sizes/opacity. */
+.starfield-background {
+  background-image: radial-gradient(2px 2px at 16px 34px, rgba(255,255,255,.65) 40%, transparent 70%), radial-gradient(1px 1px at 64px 112px, rgba(103,232,249,.55) 40%, transparent 70%), radial-gradient(ellipse at top, rgba(14,116,144,.15), transparent 65%);
+  background-size: 160px 180px, 210px 190px, 100% 100%;
+}
+@media (min-width: 768px) {
+  .starfield-background {
+    background-image: url(/stars-white.png), url(/stars-cyan.png), url(/stars-glow.png);
+  }
+}

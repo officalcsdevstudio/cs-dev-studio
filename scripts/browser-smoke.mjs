@@ -9,7 +9,7 @@ const chromeOptions = [process.env.CHROME_BIN, 'google-chrome', 'google-chrome-s
 let chromeExecutable = null;
 for (const option of chromeOptions) {
   try {
-    execFileSync('which', [option], { stdio: 'ignore' });
+    if (!existsSync(option)) execFileSync(process.platform === 'win32' ? 'where.exe' : 'which', [option], { stdio: 'ignore' });
     chromeExecutable = option;
     break;
   } catch {}
@@ -45,6 +45,7 @@ try {
     '--no-sandbox',
     '--disable-dev-shm-usage',
     '--enable-unsafe-swiftshader',
+    ...(process.env.CHROME_TEST_GPU === 'hardware' ? ['--enable-gpu', '--use-angle=d3d11'] : []),
     '--no-first-run',
     '--no-default-browser-check',
     '--remote-debugging-port=0',
@@ -222,6 +223,13 @@ try {
           return ready.result.value;
         }, 'desktop robot model, rendered frame and advancing animation clock', 30000);
         console.log('PASS desktop-home: loaded GLB and advancing animation clock');
+        const workerState = await send('Runtime.evaluate', {
+          expression: '({supported: typeof Worker === "function" && !!HTMLCanvasElement.prototype.transferControlToOffscreen, active: document.querySelector("canvas")?.dataset.robotWorker === "true"})',
+          returnByValue: true,
+        });
+        if (workerState.result.value.supported) {
+          assert.equal(workerState.result.value.active, true, 'desktop must actually render in the worker, not silently fall back');
+        }
       }
       await send('Runtime.evaluate', { expression: 'window.scrollTo(0, 0)' });
     } else {

@@ -12,11 +12,7 @@ const AllProjects = lazy(() => import('./pages/AllProjects'));
 const GlobalBackground = () => (
   <div
     aria-hidden="true"
-    className="fixed inset-0 z-0 pointer-events-none opacity-40"
-    style={{
-      backgroundImage: 'radial-gradient(2px 2px at 16px 34px, rgba(255,255,255,.65) 40%, transparent 70%), radial-gradient(1px 1px at 64px 112px, rgba(103,232,249,.55) 40%, transparent 70%), radial-gradient(ellipse at top, rgba(14,116,144,.15), transparent 65%)',
-      backgroundSize: '160px 180px, 210px 190px, 100% 100%',
-    }}
+    className="starfield-background fixed inset-0 z-0 pointer-events-none opacity-40"
   />
 );
 
