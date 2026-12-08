@@ -175,7 +175,7 @@ try {
         return result.result.value;
       }, 'on-demand Quick Help dialog');
       await send('Runtime.evaluate', {
-        expression: 'document.querySelector("button[aria-label=\"Close quick help\"]")?.click()',
+        expression: "document.querySelector('button[aria-label=\\\"Close quick help\\\"]')?.click()",
       });
       console.log('PASS desktop-home: on-demand Quick Help widget opens and closes');
     }
