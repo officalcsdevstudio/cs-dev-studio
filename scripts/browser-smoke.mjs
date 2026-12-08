@@ -85,6 +85,11 @@ try {
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Network.enable');
+  // Record long tasks from navigation onward, before any synthetic interaction.
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__startupTasks = [];
+    try { new PerformanceObserver(list => {
+      for (const entry of list.getEntries()) window.__startupTasks.push({start: entry.startTime, duration: entry.duration});
+    }).observe({type: 'longtask', buffered: true}); } catch {}` });
 
   const readState = async () => {
     const expression = '(' + (() => {
@@ -158,6 +163,19 @@ try {
     assert.ok(navigationState.links.includes('/#contact'), item.name + ': contact navigation link missing');
 
     if (item.name === 'desktop-home') {
+      // Capture the passive startup window, not just an interaction-driven smoke test.
+      await sleep(10000);
+      const startup = await send('Runtime.evaluate', {
+        expression: '(() => ({tasks: window.__startupTasks || [], elapsed: performance.now()}))()',
+        returnByValue: true,
+      });
+      const tasks = startup.result.value.tasks;
+      console.log('Desktop startup long tasks (synthetic, not Lighthouse TBT): ' + JSON.stringify({
+        count: tasks.length,
+        blockingMs: Math.round(tasks.reduce((sum, task) => sum + Math.max(0, task.duration - 50), 0)),
+        maxTaskMs: Math.round(Math.max(0, ...tasks.map(task => task.duration))),
+        elapsedMs: Math.round(startup.result.value.elapsed),
+      }));
       // The help widget is shipped separately and must still open on demand.
       const initialHelp = await send('Runtime.evaluate', {
         expression: '!!document.getElementById("quick-help-heading")',
@@ -198,11 +216,11 @@ try {
       if (item.name === 'desktop-home') {
         await until(async () => {
           const ready = await send('Runtime.evaluate', {
-            expression: '!!document.querySelector("canvas[data-robot-model-ready=true][data-robot-animation-running=true]")',
+            expression: '!!document.querySelector("canvas[data-robot-model-ready=true][data-robot-animation-running=true][data-robot-rendered=true]")',
             returnByValue: true,
           });
           return ready.result.value;
-        }, 'desktop robot model and advancing animation clock', 30000);
+        }, 'desktop robot model, rendered frame and advancing animation clock', 30000);
         console.log('PASS desktop-home: loaded GLB and advancing animation clock');
       }
       await send('Runtime.evaluate', { expression: 'window.scrollTo(0, 0)' });
