@@ -339,15 +339,16 @@ try {
     source: "window.__perfLong=[]; new PerformanceObserver(list => { for (const t of list.getEntries()) window.__perfLong.push({start:t.startTime, duration:t.duration}); }).observe({type:'longtask', buffered:true});",
   });
   const abRuns = [];
-  for (const variant of ['off-1', 'canvas-1', 'model-1', 'normal-1', 'off-2', 'canvas-2', 'model-2', 'normal-2']) {
+  for (const variant of ['off-1', 'model-1', 'normal-1', 'optimized-1', 'optimized-2', 'normal-2']) {
     const enabled = !variant.startsWith('off');
     const light = variant.startsWith('light');
     const stage = variant.startsWith('stage');
     const canvas = variant.startsWith('canvas');
     const model = variant.startsWith('model');
+    const optimized = variant.startsWith('optimized');
     await send('Network.clearBrowserCache');
     const nav = await send('Page.navigate', {
-      url: origin + (!enabled ? '/?perf-no-robot=1' : canvas ? '/?perf-canvas-only=1' : model ? '/?perf-model-only=1' : light ? '/?perf-light-robot=1' : stage ? '/?perf-no-stage-shadow=1' : '/'),
+      url: origin + (!enabled ? '/?perf-no-robot=1' : canvas ? '/?perf-canvas-only=1' : model ? '/?perf-model-only=1' : optimized ? '/?perf-stage-lite=1' : light ? '/?perf-light-robot=1' : stage ? '/?perf-no-stage-shadow=1' : '/'),
     });
     assert.ok(!nav.errorText, variant + ': navigation failed');
     await until(async () => {
@@ -363,6 +364,19 @@ try {
     const result = metric.result.value;
     assert.equal(result.robotSuppressed, !enabled, variant + ': wrong test variant');
     assert.equal(result.canvasCount > 0, enabled, variant + ': wrong canvas state');
+    if (enabled && !canvas) {
+      await until(async () => {
+        const ready = await send('Runtime.evaluate', {
+          expression: '!!document.querySelector("canvas[data-robot-model-ready=true]")',
+          returnByValue: true,
+        });
+        return ready.result.value;
+      }, variant + ': loaded robot model', 30000);
+    }
+    if (optimized || variant.startsWith('normal')) {
+      const shot = await send('Page.captureScreenshot', {format:'png', captureBeyondViewport:false});
+      writeFileSync('artifacts/screenshots/desktop-robot-' + variant + '.png', Buffer.from(shot.data, 'base64'));
+    }
     abRuns.push({ variant, ...result });
     console.log('DESKTOP_AB_RUN ' + JSON.stringify(abRuns.at(-1)));
   }
@@ -374,11 +388,13 @@ try {
   const abSummary = {
     note: 'Headless Chrome, 4x CPU throttle, 1365x850 desktop; synthetic long-task blocking, not PageSpeed Lighthouse TBT',
     normalRobotMs: mean(robotNormal.map(r => r.syntheticBlockingMs)),
-    canvasOnlyMs: mean(canvasOnly.map(r => r.syntheticBlockingMs)),
+    canvasOnlyMs: canvasOnly.length ? mean(canvasOnly.map(r => r.syntheticBlockingMs)) : null,
+    optimizedStageMs: mean(abRuns.filter(r => r.variant.startsWith('optimized')).map(r => r.syntheticBlockingMs)),
     modelWithoutStageMs: mean(modelOnly.map(r => r.syntheticBlockingMs)),
     withoutRobotMs: mean(robotOff.map(r => r.syntheticBlockingMs)),
     normalLongestTaskMs: mean(robotNormal.map(r => r.longestTaskMs)),
-    canvasOnlyLongestTaskMs: mean(canvasOnly.map(r => r.longestTaskMs)),
+    canvasOnlyLongestTaskMs: canvasOnly.length ? mean(canvasOnly.map(r => r.longestTaskMs)) : null,
+    optimizedStageLongestTaskMs: mean(abRuns.filter(r => r.variant.startsWith('optimized')).map(r => r.longestTaskMs)),
     modelWithoutStageLongestTaskMs: mean(modelOnly.map(r => r.longestTaskMs)),
     runs: abRuns,
   };
