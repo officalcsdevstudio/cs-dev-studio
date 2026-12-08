@@ -7,8 +7,27 @@ const RobotHero = lazy(() => import('../components/RobotHero'));
 function RobotViewport() {
   const containerRef = useRef(null);
   const [shouldLoad, setShouldLoad] = useState(false);
+  // Avoid starting expensive WebGL work during the initial mobile paint.
+  // On mobile, the robot activates when the visitor scrolls, taps or uses keys.
+  const [mobileReady, setMobileReady] = useState(() =>
+    !window.matchMedia('(max-width: 767px)').matches
+  );
 
   useEffect(() => {
+    if (mobileReady) return undefined;
+    const activate = () => setMobileReady(true);
+    window.addEventListener('scroll', activate, { passive: true });
+    window.addEventListener('pointerdown', activate, { passive: true });
+    window.addEventListener('keydown', activate);
+    return () => {
+      window.removeEventListener('scroll', activate);
+      window.removeEventListener('pointerdown', activate);
+      window.removeEventListener('keydown', activate);
+    };
+  }, [mobileReady]);
+
+  useEffect(() => {
+    if (!mobileReady) return undefined;
     const container = containerRef.current;
     if (!container) return undefined;
     let idleHandle;
@@ -39,7 +58,7 @@ function RobotViewport() {
       if (idleHandle !== undefined) window.cancelIdleCallback?.(idleHandle);
       if (timeoutHandle !== undefined) window.clearTimeout(timeoutHandle);
     };
-  }, []);
+  }, [mobileReady]);
 
   return (
     <div ref={containerRef} data-robot-viewport className="w-full md:w-1/2 h-[320px] md:h-[600px] cursor-grab active:cursor-grabbing">
