@@ -323,7 +323,10 @@ export default function Home() {
           </div>
         </div>
         
-        <RobotViewport />
+        {/* Temporary A/B diagnostic flag, kept out of production until reviewed. */}
+        {new URLSearchParams(window.location.search).has('perf-no-robot')
+          ? <div data-robot-suppressed className="w-full md:w-1/2 h-[320px] md:h-[600px] bg-gradient-to-br from-cyan-500/5 to-purple-500/5" aria-hidden="true" />
+          : <RobotViewport />}
       </main>
 
       <section id="services" className="py-20 w-full px-6 md:px-12 lg:px-20 xl:px-32 relative z-10">
