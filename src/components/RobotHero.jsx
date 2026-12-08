@@ -1,5 +1,5 @@
-import { Suspense, useEffect } from 'react';
-import { Canvas, useThree } from '@react-three/fiber';
+import { Suspense, useEffect, useRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF, Stage, PresentationControls, useAnimations } from '@react-three/drei';
 
 function RobotModel(props) {
@@ -34,13 +34,44 @@ function RobotModel(props) {
   return <primitive object={scene} {...props} />;
 }
 
+// Bound desktop rasterization work without changing the model or its animation clock.
+function DesktopRenderBudget() {
+  const canvas = useThree(state => state.gl.domElement);
+  const visible = useRef(true);
+  const nextFrame = useRef(0);
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      visible.current = entry.isIntersecting;
+      if (entry.isIntersecting) nextFrame.current = 0;
+    });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [canvas]);
+
+  // Positive priority takes over the default renderer. Animation and controls
+  // still update normally; only expensive drawing is paced to about 30 FPS.
+  useFrame(({ gl, scene, camera }) => {
+    if (!visible.current || document.hidden) return;
+    const now = performance.now();
+    if (now < nextFrame.current - 1) return;
+    nextFrame.current = now + 1000 / 30;
+    gl.render(scene, camera);
+    if (canvas.dataset.robotModelReady === 'true' && !canvas.dataset.robotRendered) {
+      canvas.dataset.robotRendered = 'true';
+    }
+  }, 1);
+  return null;
+}
+
 // Imported only when the robot enters the viewport. This keeps Three.js,
 // WebGL setup, the GLB and the environment textures out of the critical route.
 export default function RobotHero() {
   const desktop = window.matchMedia('(min-width: 768px)').matches;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   return (
-    <Canvas dpr={[1, 1.5]} shadows={!desktop} camera={{ fov: 45 }} aria-label="Interactive 3D robot illustration">
+    <Canvas dpr={desktop ? 1 : [1, 1.5]} shadows={!desktop} camera={{ fov: 45 }} aria-label="Interactive 3D robot illustration">
+      {desktop && <DesktopRenderBudget />}
       <Suspense fallback={null}>
         <PresentationControls speed={1.5} global zoom={0.8} polar={[-0.1, Math.PI / 4]}>
           {desktop ? <>
