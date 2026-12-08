@@ -180,6 +180,13 @@ try {
       console.log('PASS desktop-home: on-demand Quick Help widget opens and closes');
     }
 
+    if (item.name === 'mobile-home') {
+      // The initial mobile view should not initialize the WebGL scene.
+      await sleep(700);
+      const initialMobile = await readState();
+      assert.equal(initialMobile.canvasCount, 0, 'mobile-home: 3D robot should wait for interaction');
+    }
+
     if (item.path === '/') {
       assert.ok(state.form && state.emailInput && state.sendButton, item.name + ': contact form fields missing');
       // The expensive 3D module is lazy: it must mount when scrolled into view.
