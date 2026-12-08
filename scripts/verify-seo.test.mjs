@@ -30,6 +30,12 @@ const routes = [
     canonical: origin + '/services/flutter-app-development',
     structuredType: 'WebPage',
   },
+  {
+    path: 'dist/services/android-app-development/index.html',
+    title: 'Custom Android App Development Services in India | CS Dev Studio',
+    canonical: origin + '/services/android-app-development',
+    structuredType: 'WebPage',
+  },
 ];
 
 const descriptions = new Set();

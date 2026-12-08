@@ -6,6 +6,7 @@ const services = [
     title: 'Custom Android App Development',
     description: 'Plan and develop Android applications tailored to business workflows, customer experiences and device requirements. We work with native Android tools when platform-specific functionality matters.',
     tech: 'Kotlin · Java · Jetpack Compose · Android Studio',
+    href: '/services/android-app-development',
     icon: '📱',
   },
   {
@@ -67,7 +68,7 @@ export default function AllServices() {
               <p className="text-gray-300 text-sm leading-relaxed">{service.description}</p>
             </div>
             {service.href && (
-              <Link to={service.href} className="text-cyan-300 font-semibold underline underline-offset-4 hover:text-white">Explore Flutter app development</Link>
+              <Link to={service.href} className="text-cyan-300 font-semibold underline underline-offset-4 hover:text-white">Explore {service.title}</Link>
             )}
             <p className="text-xs font-semibold text-cyan-300 bg-cyan-400/10 border border-cyan-400/20 px-4 py-3 rounded-xl">
               <span className="sr-only">Technologies: </span>{service.tech}
