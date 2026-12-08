@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 // contains its own title, description and canonical URL (before JavaScript).
 export default defineConfig({
   plugins: [react()],
+  worker: { format: 'es' },
   build: {
     rollupOptions: {
       input: {

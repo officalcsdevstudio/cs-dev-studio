@@ -1,0 +1,104 @@
+name: Compare desktop Lighthouse performance
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.head_ref == 'perf-desktop-render-budget-2026-12-08'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build both revisions
+        run: |
+          for revision in baseline candidate; do
+            (cd "$revision" && npm ci && npm run build)
+          done
+      - name: Run Lighthouse against both revisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p lighthouse-reports
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          npm install --prefix "$RUNNER_TEMP/lighthouse" lighthouse@13.0.0
+          LH="$RUNNER_TEMP/lighthouse/node_modules/.bin/lighthouse"
+          (cd baseline && exec node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort) > "$RUNNER_TEMP/baseline.log" 2>&1 &
+          BASE_PID=$!
+          (cd candidate && exec node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4174 --strictPort) > "$RUNNER_TEMP/candidate.log" 2>&1 &
+          CANDIDATE_PID=$!
+          trap 'kill "$BASE_PID" "$CANDIDATE_PID" || true' EXIT
+          for port in 4173 4174; do
+            curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$port/" > /dev/null
+          done
+          for run in 1 2 3; do
+            for revision in baseline candidate; do
+              port=4173
+              if [[ "$revision" == candidate ]]; then port=4174; fi
+              "$LH" "http://127.0.0.1:$port/" --preset=desktop --only-categories=performance --chrome-flags="--headless=new --no-sandbox --disable-dev-shm-usage --enable-unsafe-swiftshader" --output=json --output-path="lighthouse-reports/$revision-$run.json" --save-assets --quiet
+            done
+          done
+      - name: Summarize results
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const median = values => values.sort((a,b) => a-b)[1];
+          const rows = [];
+          for (const revision of ['baseline','candidate']) {
+            const reports = [1,2,3].map(i => JSON.parse(fs.readFileSync('lighthouse-reports/'+revision+'-'+i+'.json')));
+            for (const report of reports) {
+              if (report.runtimeError || !Number.isFinite(report.categories.performance.score) || !Number.isFinite(report.audits['total-blocking-time'].numericValue)) throw new Error('Invalid Lighthouse result for '+revision);
+            }
+            for (const [index, report] of reports.entries()) {
+              const audit = report.audits;
+              const metrics = report.categories.performance.auditRefs.filter(ref => ref.weight).map(ref => ({
+                metric: ref.id, weight: ref.weight, value: audit[ref.id].numericValue,
+                score: audit[ref.id].score, points: ref.weight * audit[ref.id].score
+              }));
+              console.log(revision + '-' + (index + 1) + ' metric breakdown: ' + JSON.stringify(metrics));
+              console.log(revision + '-' + (index + 1) + ' long tasks: ' + JSON.stringify(audit['long-tasks']?.details?.debugData || {}));
+            }
+            const score = median(reports.map(r => r.categories.performance.score*100));
+            const tbt = median(reports.map(r => r.audits['total-blocking-time'].numericValue));
+            const lcp = median(reports.map(r => r.audits['largest-contentful-paint'].numericValue));
+            rows.push('| '+revision+' | '+Math.round(score)+' | '+Math.round(tbt)+' | '+Math.round(lcp)+' |');
+          }
+          const summary = ['### Desktop Lighthouse (median of 3, local CI, not live PageSpeed)','| Revision | Score | TBT (ms) | LCP (ms) |','|---|---:|---:|---:|',...rows].join('\n');
+          console.log(summary);
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary+'\n');
+          JS
+      - name: Identify actual WebGL renderer using Lighthouse Chrome flags
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p lighthouse-reports
+          CHROME="$(command -v google-chrome || command -v chromium)"
+          cat > "$RUNNER_TEMP/webgl-probe.html" <<'HTML'
+          <!doctype html><meta charset="utf-8"><pre id="result"></pre><script>
+          const gl = document.createElement('canvas').getContext('webgl2');
+          const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+          const info = {webgl2: !!gl, vendor: ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : null, renderer: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : null, maskedRenderer: gl ? gl.getParameter(gl.RENDERER) : null};
+          document.getElementById('result').textContent = JSON.stringify(info);
+          </script>
+          HTML
+          timeout 45 "$CHROME" --headless=new --no-sandbox --disable-dev-shm-usage --enable-unsafe-swiftshader --user-data-dir="$RUNNER_TEMP/webgl-probe-profile" --dump-dom "file://$RUNNER_TEMP/webgl-probe.html" > lighthouse-reports/webgl-renderer.html
+          grep '<pre id="result">' lighthouse-reports/webgl-renderer.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-lighthouse-comparison
+          path: lighthouse-reports/
+          if-no-files-found: warn

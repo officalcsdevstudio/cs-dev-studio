@@ -2,7 +2,7 @@ import { useState, Suspense, useEffect, useRef, lazy } from 'react';
 import { Link } from 'react-router-dom';
 
 // The WebGL stack and large robot model are loaded only when visible.
-const RobotHero = lazy(() => import('../components/RobotHero'));
+const RobotHero = lazy(() => import('../components/RobotWorkerHero'));
 
 function RobotViewport() {
   const containerRef = useRef(null);
