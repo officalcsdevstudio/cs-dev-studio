@@ -47,7 +47,7 @@ jobs:
             for revision in baseline candidate; do
               port=4173
               if [[ "$revision" == candidate ]]; then port=4174; fi
-              "$LH" "http://127.0.0.1:$port/" --preset=desktop --only-categories=performance --chrome-flags="--headless=new --no-sandbox --disable-dev-shm-usage --enable-unsafe-swiftshader" --output=json --output-path="lighthouse-reports/$revision-$run.json" --quiet
+              "$LH" "http://127.0.0.1:$port/" --preset=desktop --only-categories=performance --chrome-flags="--headless=new --no-sandbox --disable-dev-shm-usage --enable-unsafe-swiftshader" --output=json --output-path="lighthouse-reports/$revision-$run.json" --save-assets --quiet
             done
           done
       - name: Summarize results
@@ -60,6 +60,15 @@ jobs:
             const reports = [1,2,3].map(i => JSON.parse(fs.readFileSync('lighthouse-reports/'+revision+'-'+i+'.json')));
             for (const report of reports) {
               if (report.runtimeError || !Number.isFinite(report.categories.performance.score) || !Number.isFinite(report.audits['total-blocking-time'].numericValue)) throw new Error('Invalid Lighthouse result for '+revision);
+            }
+            for (const [index, report] of reports.entries()) {
+              const audit = report.audits;
+              const metrics = report.categories.performance.auditRefs.filter(ref => ref.weight).map(ref => ({
+                metric: ref.id, weight: ref.weight, value: audit[ref.id].numericValue,
+                score: audit[ref.id].score, points: ref.weight * audit[ref.id].score
+              }));
+              console.log(revision + '-' + (index + 1) + ' metric breakdown: ' + JSON.stringify(metrics));
+              console.log(revision + '-' + (index + 1) + ' long tasks: ' + JSON.stringify(audit['long-tasks']?.details?.debugData || {}));
             }
             const score = median(reports.map(r => r.categories.performance.score*100));
             const tbt = median(reports.map(r => r.audits['total-blocking-time'].numericValue));
