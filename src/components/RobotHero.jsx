@@ -18,18 +18,22 @@ function RobotModel(props) {
 
 // Imported only when the robot enters the viewport. This keeps Three.js,
 // WebGL setup, the GLB and the environment textures out of the critical route.
-export default function RobotHero({ diagnosticLight = false, diagnosticNoStageShadows = false }) {
+export default function RobotHero({ diagnosticLight = false, diagnosticNoStageShadows = false, diagnosticMode = 'full' }) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   return (
     <Canvas dpr={diagnosticLight ? [1, 1] : [1, 1.5]} shadows={!diagnosticLight} gl={diagnosticLight ? { antialias: false, powerPreference: "low-power" } : undefined} camera={{ fov: 45 }} aria-label="Interactive 3D robot illustration">
-      <Suspense fallback={null}>
+      {diagnosticMode === 'canvas' ? null : <Suspense fallback={null}>
         <PresentationControls speed={1.5} global zoom={0.8} polar={[-0.1, Math.PI / 4]}>
-          <Stage environment="city" intensity={0.5} contactShadow={false} shadows={diagnosticNoStageShadows ? false : undefined}>
+          {diagnosticMode === 'model' ? <>
+            <ambientLight intensity={1} />
+            <directionalLight position={[3, 5, 5]} intensity={2} />
             <RobotModel scale={0.01} />
-          </Stage>
+          </> : <Stage environment="city" intensity={0.5} contactShadow={false} shadows={diagnosticNoStageShadows ? false : undefined}>
+            <RobotModel scale={0.01} />
+          </Stage>}
         </PresentationControls>
-      </Suspense>
-      <OrbitControls enableZoom={false} autoRotate={!reducedMotion} autoRotateSpeed={0.8} />
+      </Suspense>}
+      {diagnosticMode === 'canvas' ? null : <OrbitControls enableZoom={false} autoRotate={!reducedMotion} autoRotateSpeed={0.8} />}
     </Canvas>
   );
 }
