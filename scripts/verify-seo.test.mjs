@@ -42,6 +42,13 @@ const routes = [
     canonical: origin + '/services/web-development',
     structuredType: 'WebPage',
   },
+  {
+    path: 'dist/privacy/index.html',
+    title: 'Privacy Policy | CS Dev Studio',
+    canonical: origin + '/privacy',
+    structuredType: 'WebPage',
+    privacy: true,
+  },
 ];
 
 const descriptions = new Set();
@@ -75,6 +82,10 @@ for (const route of routes) {
 
     if (route.structuredType === 'WebSite') {
       assert.equal(page.url, route.canonical);
+    } else if (route.privacy) {
+      assert.equal(page.url, route.canonical);
+      assert.equal(page.publisher?.['@id'], origin + '/#organization');
+      assert.deepEqual(page.breadcrumb?.itemListElement?.map(item => item.item), [origin + '/', route.canonical]);
     } else if (route.structuredType === 'WebPage') {
       assert.equal(page.url, route.canonical);
       assert.deepEqual(page.breadcrumb?.itemListElement?.map(item => item.item), [origin + '/', origin + '/services', route.canonical]);

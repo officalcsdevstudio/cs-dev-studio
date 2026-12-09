@@ -121,12 +121,14 @@ try {
     { name: 'desktop-flutter', path: '/services/flutter-app-development', width: 1365, height: 850, title: 'Flutter App Development Services in India | CS Dev Studio', heading: /Flutter App Development/ },
     { name: 'desktop-android', path: '/services/android-app-development', width: 1365, height: 850, title: 'Custom Android App Development Services in India | CS Dev Studio', heading: /Android App Development/ },
     { name: 'desktop-web', path: '/services/web-development', width: 1365, height: 850, title: 'Business Website Development Services in India | CS Dev Studio', heading: /Website Development/ },
+    { name: 'desktop-privacy', path: '/privacy', width: 1365, height: 850, title: 'Privacy Policy | CS Dev Studio', heading: /Privacy Policy/ },
     { name: 'desktop-portfolio', path: '/portfolio', width: 1365, height: 850, title: 'App & Website Development Projects | CS Dev Studio', heading: /Project Work/ },
     { name: 'mobile-home', path: '/', width: 390, height: 844, title: 'Custom Android Apps, Flutter & Web Development | CS Dev Studio', heading: /Custom Android Apps/ },
     { name: 'mobile-services', path: '/services', width: 390, height: 844, title: 'Android, Flutter & Web Development Services | CS Dev Studio', heading: /Development Services/ },
     { name: 'mobile-flutter', path: '/services/flutter-app-development', width: 390, height: 844, title: 'Flutter App Development Services in India | CS Dev Studio', heading: /Flutter App Development/ },
     { name: 'mobile-android', path: '/services/android-app-development', width: 390, height: 844, title: 'Custom Android App Development Services in India | CS Dev Studio', heading: /Android App Development/ },
     { name: 'mobile-web', path: '/services/web-development', width: 390, height: 844, title: 'Business Website Development Services in India | CS Dev Studio', heading: /Website Development/ },
+    { name: 'mobile-privacy', path: '/privacy', width: 390, height: 844, title: 'Privacy Policy | CS Dev Studio', heading: /Privacy Policy/ },
     { name: 'mobile-portfolio', path: '/portfolio', width: 390, height: 844, title: 'App & Website Development Projects | CS Dev Studio', heading: /Project Work/ },
   ];
 
@@ -163,6 +165,16 @@ try {
         return menu.result.value;
       }, item.name + ' mobile navigation menu');
       assert.equal(menuOpen, true, item.name + ': mobile menu failed to open');
+    }
+    const privacy = await send('Runtime.evaluate', {
+      expression: '!!Array.from(document.querySelectorAll("footer a")).find(a=>a.getAttribute("href")==="/privacy")', returnByValue: true,
+    });
+    assert.ok(privacy.result.value, item.name + ': missing footer privacy link');
+    if (item.path === '/privacy') {
+      assert.equal(state.canvasCount, 0, 'Privacy page must not mount WebGL');
+      const details = await send('Runtime.evaluate', {expression: '({policy:document.querySelector("main")?.textContent.includes("EmailJS"),email:!!document.querySelector("main a[href=\\"mailto:offical.csdevstudio@gmail.com\\"]"),canonical:document.querySelector("link[rel=canonical]")?.href})', returnByValue:true});
+      assert.ok(details.result.value.policy && details.result.value.email);
+      assert.equal(details.result.value.canonical, 'https://www.csdevstudio.com/privacy');
     }
     const navigationState = await readState();
     assert.ok(navigationState.links.includes('/services'), item.name + ': services navigation link missing');
