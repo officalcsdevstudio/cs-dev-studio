@@ -35,7 +35,7 @@ Run the SEO tests after building. Use `npm run preview` to inspect the productio
 
 The site has eight public routes, listed above. Vite builds distinct HTML shells for each route so their initial HTTP responses contain page-specific titles, descriptions, Open Graph metadata and canonical links. React Router handles client-side navigation and `RouteSEO` updates metadata after navigation.
 
-This implements per-route initial metadata, not full server-side rendering or prerendering of page bodies. Page bodies still require JavaScript. Any future SSR should serve the same actual content to users and search engines.
+The build prerenders the three dedicated service pages from their existing React components and hydrates them in the browser. Their main content and ordinary links are readable without JavaScript; interactive controls and opt-in analytics require JavaScript. The other five public routes retain client-side page rendering. The server-only rendering bundle is temporary and is not deployed. Both users and crawlers receive the same HTML.
 
 The static `public/sitemap.xml` and `public/robots.txt` are included in the Vite output. Vercel rewrites the seven non-home public routes (including trailing-slash variants) to their built HTML shells. Unknown paths should respond with HTTP 404; `public/404.html` provides a fallback page where supported.
 
