@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { analytics } from '../lib/analytics';
 
@@ -9,7 +10,12 @@ function Section({ id, title, children }) {
   return <section aria-labelledby={id} className="mb-10 space-y-3"><h2 id={id} className="text-2xl font-bold text-white">{title}</h2>{children}</section>;
 }
 
+const subscribe = () => () => {};
+const getAvailability = () => Boolean(analytics?.available);
+const getServerAvailability = () => null;
+
 export default function PrivacyPolicy() {
+  const available = useSyncExternalStore(subscribe, getAvailability, getServerAvailability);
   return (
     <main className="relative z-10 w-full px-6 md:px-12 lg:px-20 xl:px-32 py-12 md:py-16 min-h-[85vh]">
       <div className="max-w-3xl mx-auto text-gray-300 leading-relaxed">
@@ -31,7 +37,7 @@ export default function PrivacyPolicy() {
           <p>The Quick Help feature uses predefined responses in your browser. Its questions and answers are held in the current page session; the feature does not send your conversation to a remote AI service. Reloading the page clears that in-memory conversation.</p>
         </Section>
         <Section id="analytics" title="3. Optional Google Analytics and cookies">
-          <p className="border border-white/10 rounded-lg p-3 text-white">{analytics?.available ? "Optional analytics is available on this website. It starts only if you allow it." : "Google Analytics is not active on this version of the website. The following information describes the planned optional analytics feature."}</p>
+          <p className="border border-white/10 rounded-lg p-3 text-white">{available === null ? "Optional analytics depends on the website configuration and is off until you allow it. Enable JavaScript to check availability and manage your preferences." : available ? "Optional analytics is available on this website. It starts only if you allow it." : "Google Analytics is not active on this version of the website. The following information describes the planned optional analytics feature."}</p>
           <p>If analytics is available and you select Allow analytics, our website loads Google Analytics 4 to understand visits, navigation, engagement, traffic sources, contact-link clicks and accepted contact-form submissions. Google may process technical browser information, approximate country or region, timestamps, referrer information and cookie-based identifiers. An accepted enquiry event records the fact of an accepted send, not the contents of your form or confirmation of email delivery. Contact-link events record only whether the email or WhatsApp link was clicked and the measured page, not the destination URL, contact details, message content or whether a message was sent.</p>
           <p>We configure Google Analytics without advertising personalization, Google Signals or user-provided data collection. Granular location and device data collection and Enhanced Measurement are disabled in the configured property. We limit measured routes and skip potentially sensitive URLs and referrers. Email and selected query-parameter redaction provide an additional safeguard, not a guarantee against every possible disclosure.</p>
           <div className="rounded-xl border border-white/10 bg-white/5 p-5 space-y-3">
