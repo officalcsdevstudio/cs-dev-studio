@@ -32,6 +32,8 @@ jobs:
         run: npm run build
       - name: Check generated SEO HTML
         run: npm run test:seo
+      - name: Check analytics privacy and event behavior
+        run: npm run test:analytics
       - name: Smoke-test desktop and mobile routes in Chrome
         run: node scripts/browser-smoke.mjs
       - name: Save browser screenshots for review

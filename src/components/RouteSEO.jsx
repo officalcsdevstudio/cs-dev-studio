@@ -24,6 +24,10 @@ const pages = {
     title: 'Business Website Development Services in India | CS Dev Studio',
     description: 'CS Dev Studio builds responsive business websites and web applications with React, accessible interfaces, API integration and optional interactive 3D experiences.',
   },
+  '/privacy': {
+    title: 'Privacy Policy | CS Dev Studio',
+    description: 'Learn how CS Dev Studio handles website enquiries, optional analytics, cookies, hosting data and your privacy choices.',
+  },
   '/portfolio': {
     title: 'App & Website Development Projects | CS Dev Studio',
     description: 'Explore selected CS Dev Studio projects covering Android applications, Flutter weather experiences and responsive web development.',

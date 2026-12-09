@@ -3,12 +3,14 @@ import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import RouteSEO from './components/RouteSEO';
+import AnalyticsConsent from './components/AnalyticsConsent';
 
 const Home = lazy(() => import('./pages/Home'));
 const AllServices = lazy(() => import('./pages/AllServices'));
 const FlutterService = lazy(() => import('./pages/FlutterService'));
 const AndroidService = lazy(() => import('./pages/AndroidService'));
 const WebService = lazy(() => import('./pages/WebService'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const AllProjects = lazy(() => import('./pages/AllProjects'));
 
 // Lightweight starry background. Only the homepage loads a WebGL robot canvas.
@@ -43,10 +45,12 @@ export default function App() {
             <Route path="/services/android-app-development" element={<AndroidService />} />
             <Route path="/services/web-development" element={<WebService />} />
             <Route path="/portfolio" element={<AllProjects />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
         <Footer />
+        <AnalyticsConsent />
       </div>
     </Router>
   );

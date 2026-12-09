@@ -1,3 +1,4 @@
+import { recordLead } from '../lib/analytics';
 import { useState, Suspense, useEffect, useRef, lazy } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -124,6 +125,7 @@ const ContactSection = () => {
       // EmailJS is not needed for rendering the page; fetch it only on a real send.
       const { default: emailjs } = await import('@emailjs/browser');
       await emailjs.send(serviceID, templateID, templateParams, publicKey);
+      recordLead();
       setStatusMessage({
         type: 'success',
         text: 'Thank you! Your message was submitted. We will get back to you soon.'
@@ -262,6 +264,8 @@ const ContactSection = () => {
                 required
               ></textarea>
             </div>
+
+            <p className="text-sm text-gray-300 leading-relaxed">We use the information you submit to respond to your enquiry through EmailJS and our business email. Please do not include sensitive information. See our <Link to="/privacy" className="text-cyan-300 underline underline-offset-4">Privacy Policy</Link>.</p>
 
             {statusMessage.text && (
               <div role={statusMessage.type === 'error' ? 'alert' : 'status'} aria-live={statusMessage.type === 'error' ? 'assertive' : 'polite'} className={`p-4 rounded-xl text-sm font-semibold transition-all ${
