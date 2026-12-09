@@ -37,8 +37,8 @@ export default function App() {
         <GlobalBackground />
         <RouteSEO />
         <Navbar />
-        {/* Do not flash the footer above content while a lazy route is loading. */}
-        <Suspense fallback={<div className="min-h-[65vh] [&+footer]:hidden" role="status" aria-label="Loading page" />}>
+        {/* Do not flash the footer or analytics preferences above content while a lazy route is loading. */}
+        <Suspense fallback={<div className="min-h-[65vh] [&+footer]:hidden [&~#analytics-privacy]:hidden" role="status" aria-label="Loading page" />}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/services" element={<AllServices />} />
