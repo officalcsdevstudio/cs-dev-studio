@@ -120,3 +120,27 @@ test('Sitemap and robots.txt align with all published URLs', () => {
   assert.ok(robots.includes('Sitemap: ' + origin + '/sitemap.xml'));
   assert.ok(!/Disallow:\s*\//.test(robots), 'All crawlers should not be blocked');
 });
+
+
+test('Three service routes contain real prerendered headings, FAQs and links', () => {
+  const expected = [
+    ['flutter-app-development', 'Flutter App Development', 'When should I choose Flutter instead of native Android?'],
+    ['android-app-development', 'Android App Development', 'What kinds of business workflows can an Android app support?'],
+    ['web-development', 'Website Development', 'Who manages hosting, updates and website handover?'],
+  ];
+  for (const [slug, heading, faq] of expected) {
+    const html = readFileSync('dist/services/' + slug + '/index.html', 'utf8');
+    const body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/)?.[1] || '';
+    assert.ok(body.includes('data-prerendered="service"'));
+    assert.equal((body.match(/<h1\b/g) || []).length, 1);
+    assert.ok(body.match(/<h1[^>]*>[\s\S]*?<\/h1>/)?.[0].includes(heading));
+    assert.ok(body.includes(faq));
+    assert.ok(body.includes('href="/portfolio"'));
+    assert.ok(body.includes('href="/#contact"'));
+    assert.ok(!body.includes('id="analytics-privacy"'));
+    assert.ok(!body.includes('googletagmanager.com'));
+  }
+  for (const path of ['index.html','services/index.html','portfolio/index.html','privacy/index.html','terms/index.html']) {
+    assert.ok(!readFileSync('dist/' + path, 'utf8').includes('data-prerendered="service"'), 'Non-pilot route changed');
+  }
+});
