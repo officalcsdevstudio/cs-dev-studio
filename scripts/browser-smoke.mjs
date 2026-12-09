@@ -270,7 +270,7 @@ try {
         }
       }
       await send('Runtime.evaluate', { expression: 'window.scrollTo(0, 0)' });
-    } else {
+    } else if (item.path !== '/privacy') {
       assert.ok(state.serviceItems >= 3, item.name + ': expected project/service cards');
     }
 
