@@ -1,4 +1,4 @@
-import { recordLead } from '../lib/analytics';
+import { recordLead, recordContactClick } from '../lib/analytics';
 import { useState, Suspense, useEffect, useRef, lazy } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -170,7 +170,7 @@ const ContactSection = () => {
             <div className="w-full pr-4">
               <p className="text-sm text-gray-400">Email Us</p>
               {/* 🚀 Yahan break-all add kiya gaya hai taaki email overflow na ho */}
-              <a href="mailto:offical.csdevstudio@gmail.com" className="font-medium break-all hover:text-cyan-400 underline underline-offset-4">offical.csdevstudio@gmail.com</a>
+              <a href="mailto:offical.csdevstudio@gmail.com" onClick={() => recordContactClick('email')} className="font-medium break-all hover:text-cyan-400 underline underline-offset-4">offical.csdevstudio@gmail.com</a>
             </div>
           </div>
 
@@ -187,6 +187,7 @@ const ContactSection = () => {
           <div className="pt-8">
             <a 
               href="https://wa.me/919992532809?text=Hi%20CS%20Dev%20Studio,%20I%20have%20a%20project%20in%20mind!" 
+              onClick={() => recordContactClick('whatsapp')}
               target="_blank" 
               rel="noopener noreferrer"
               className="inline-flex bg-[#25D366] hover:bg-[#20b858] text-slate-950 px-6 py-3 rounded-full font-bold transition-all shadow-[0_0_15px_rgba(37,211,102,0.3)] items-center gap-2"

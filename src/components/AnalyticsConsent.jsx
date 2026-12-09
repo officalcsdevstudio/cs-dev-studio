@@ -17,7 +17,7 @@ export default function AnalyticsConsent() {
       <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4">
         <div className="max-w-xl">
           <h2 className="font-semibold text-white mb-1">Analytics privacy preferences</h2>
-          <p>Optional Google Analytics helps us understand page visits, device and traffic information, and accepted enquiry submissions. If you allow it, Google Analytics uses cookies and receives measurement data. We do not pass form contents to Analytics. Declining disables future tracking and attempts to remove this site's Analytics cookies. You can change your choice here at any time.</p>
+          <p>Optional Google Analytics helps us understand page visits, device and traffic information, contact-link clicks, and accepted enquiry submissions. If you allow it, Google Analytics uses cookies and receives measurement data. We do not pass form contents, contact-link destinations or message contents to Analytics. Declining disables future tracking and attempts to remove this site's Analytics cookies. You can change your choice here at any time.</p>
           <div className="flex flex-wrap gap-4 mt-2">
             <Link to="/privacy" className="text-cyan-300 underline underline-offset-4">Website privacy policy</Link>
             <a className="text-cyan-300 underline underline-offset-4" href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Google privacy policy</a>

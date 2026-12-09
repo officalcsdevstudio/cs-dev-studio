@@ -86,3 +86,42 @@ test('release gate is fail-closed even with valid production host, ID and stored
     assert.equal(win.dataLayer,undefined);
   }
 });
+
+test('contact clicks use fixed names, safe page location and remain separate from leads', () => {
+  const f = fixture();
+  f.a.accept('/');
+  f.win.location.hash = '#contact';
+  f.a.contactClick('whatsapp');
+  f.a.contactClick('email');
+  f.a.contactClick('private@example.com');
+  const clicks = f.events().filter(e => e[1] === 'whatsapp_click' || e[1] === 'email_click');
+  assert.deepEqual(clicks, [
+    ['event', 'whatsapp_click', {send_to:'G-TEST123', page_location:'https://www.csdevstudio.com/'}],
+    ['event', 'email_click', {send_to:'G-TEST123', page_location:'https://www.csdevstudio.com/'}]
+  ]);
+  assert.equal(f.events().filter(e => e[1] === 'generate_lead').length, 0);
+  assert.ok(!JSON.stringify(f.events()).includes('private@example.com'));
+});
+test('contact clicks fail closed before consent, after decline and on unsafe URLs or preview hosts', () => {
+  const f = fixture();
+  const click = a => { a.contactClick('email'); a.contactClick('whatsapp'); };
+  click(f.a);
+  assert.equal(f.events().length, 0);
+  f.a.accept('/');
+  const before = f.events().length;
+  f.win.location.search = '?email=private';
+  click(f.a);
+  f.win.location.search = '';
+  f.win.location.hash = '#private';
+  click(f.a);
+  assert.equal(f.events().length, before);
+  f.win.location.hash = '';
+  f.a.decline();
+  const after = f.events().length;
+  click(f.a);
+  assert.equal(f.events().length, after);
+  const preview = fixture('G-TEST123', 'preview.vercel.app');
+  preview.a.accept('/');
+  click(preview.a);
+  assert.equal(preview.events().length, 0);
+});

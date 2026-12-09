@@ -112,8 +112,15 @@ export function createAnalytics(win, doc, id, releaseEnabled = false) {
     // No name, email, message, service selection or form contents.
     send('event', 'generate_lead', { send_to: id, page_location: origin + publicPath(win.location.pathname) });
   }
-  return { available, choice, accept, decline, trackPage, lead };
+  function contactClick(channel) {
+    if (channel !== 'whatsapp' && channel !== 'email') return;
+    if (!available || !enabled || !permitted(win.location.pathname)) return;
+    // Only a fixed event name and safe page location; never send link URLs or message contents.
+    send('event', channel === 'whatsapp' ? 'whatsapp_click' : 'email_click', { send_to: id, page_location: origin + publicPath(win.location.pathname) });
+  }
+  return { available, choice, accept, decline, trackPage, lead, contactClick };
 }
 const id = import.meta.env?.VITE_GA4_MEASUREMENT_ID;
 export const analytics = typeof window === 'undefined' ? null : createAnalytics(window, document, id, import.meta.env?.VITE_GA4_ENABLED === 'true');
 export const recordLead = () => { try { analytics?.lead(); } catch { /* analytics must never break contact submission */ } };
+export const recordContactClick = (channel) => { try { analytics?.contactClick(channel); } catch { /* analytics must never interrupt contact links */ } };
