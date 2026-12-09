@@ -31,7 +31,7 @@ test('revocation disables measurement and suppresses future custom events', () =
   assert.equal(f.win['ga-disable-G-TEST123'],true); assert.equal(f.events().length,count);
 });
 test('allowlisted route and referrer normalization', () => {
-  assert.equal(publicPath('/portfolio/'),'/portfolio'); assert.equal(publicPath('/unknown'),null);
+  assert.equal(publicPath('/portfolio/'),'/portfolio'); assert.equal(publicPath('/unknown'),null); assert.equal(publicPath('/privacy'),null); assert.equal(publicPath('/terms'),null);
   assert.equal(safeReferrer('https://www.csdevstudio.com/services?name=private'),'https://www.csdevstudio.com/services');
   assert.equal(safeReferrer('javascript:alert(1)'),'');
 });

@@ -19,11 +19,12 @@ export default function PrivacyPolicy() {
           </ol>
         </nav>
         <h1 className="text-4xl md:text-5xl font-extrabold text-white mb-5">Privacy Policy</h1>
-        <p className="mb-10">This notice explains how CS Dev Studio handles information when you visit www.csdevstudio.com, use its enquiry features or choose optional analytics. It applies to this website, not separately delivered client applications or third-party websites.</p>
+        <p className="mb-4 text-sm text-gray-400">Effective date and last updated: 9 December 2026</p>
+        <p className="mb-10">CS Dev Studio operates from India. This notice explains how CS Dev Studio handles information when you visit www.csdevstudio.com, use its enquiry features or choose optional analytics. It applies to this website, not separately delivered client applications or third-party websites.</p>
 
         <Section id="enquiries" title="1. Information you choose to provide">
           <p>The contact form requests your name, email address, selected service and message. We use these details to receive and respond to your enquiry, discuss a project and manage related correspondence. The form sends its contents through EmailJS to our business email service. You can also contact us directly by email or use our WhatsApp link; those services process the messages you choose to send under their own terms.</p>
-          <p>Please do not include passwords, payment details, confidential medical information or other sensitive information in a general enquiry. Sending an enquiry does not require accepting analytics.</p>
+          <p>Please do not include passwords, payment details, confidential medical information or other sensitive information in a general enquiry. Do not send proprietary source code, APK or firmware files, hardware schematics, credentials or trade secrets through the enquiry form, email or WhatsApp before an appropriate NDA or written confidentiality arrangement is in place and a secure transfer method is agreed. Sending an enquiry does not require accepting analytics.</p>
         </Section>
         <Section id="hosting" title="2. Website operation and technical data">
           <p>Our website is hosted by Vercel. Hosting and network services may process IP addresses, request times, requested resources, browser information and technical logs to deliver and protect the site, troubleshoot errors and prevent abuse. These operational requests are separate from optional Google Analytics.</p>
@@ -36,7 +37,7 @@ export default function PrivacyPolicy() {
           <div className="rounded-xl border border-white/10 bg-white/5 p-5 space-y-3">
             <h3 className="font-semibold text-white">Browser storage</h3>
             <p><strong className="text-white">csdev.analytics-consent.v1:</strong> local storage used to remember your analytics choice, until you change it or clear browser storage.</p>
-            <p><strong className="text-white">_ga and _ga_WGYJKFTBY0:</strong> first-party Google Analytics cookies used to distinguish visits and maintain session information after consent. Cookie expiry and server-side data retention are separate; browser settings can affect cookie lifetime.</p>
+            <p><strong className="text-white">_ga and _ga_*:</strong> (currently _ga_WGYJKFTBY0; the suffix may change with the configured measurement ID) first-party Google Analytics cookies used to distinguish visits and maintain session information after consent. Cookie expiry and server-side data retention are separate; browser settings can affect cookie lifetime.</p>
           </div>
           <p>Learn more about <External href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</External> and the <External href="https://policies.google.com/privacy">Google Privacy Policy</External>.</p>
         </Section>
@@ -45,15 +46,20 @@ export default function PrivacyPolicy() {
           <p>We do not measure visits to this privacy page through our manual analytics integration.</p>
         </Section>
         <Section id="providers" title="5. Service providers and external links">
-          <p>We use service providers to operate this website, deliver enquiries and, with your permission, measure visits. Their processing may occur in countries other than yours. Relevant privacy information is available from <External href="https://vercel.com/legal/privacy-notice">Vercel</External>, <External href="https://www.emailjs.com/legal/privacy-policy/">EmailJS</External>, <External href="https://policies.google.com/privacy">Google</External> and <External href="https://www.whatsapp.com/legal/privacy-policy">WhatsApp</External>. We also use connected OpenSEO reporting tools to review search and analytics reports. External websites and services have their own privacy practices.</p>
+          <p>We use service providers to operate this website, deliver enquiries and, with your permission, measure visits. Their processing may occur in countries other than yours. Relevant privacy information is available from <External href="https://vercel.com/legal/privacy-notice">Vercel</External>, <External href="https://www.emailjs.com/legal/privacy-policy/">EmailJS</External>, <External href="https://policies.google.com/privacy">Google</External> and <External href="https://www.whatsapp.com/legal/privacy-policy">WhatsApp</External>. We use connected OpenSEO reporting tools to review aggregated search and analytics performance. Our website does not send personal enquiry messages or contact-form contents to OpenSEO. External websites and services have their own privacy practices.</p>
         </Section>
         <Section id="retention" title="6. Retention and security">
           <p>The configured Google Analytics user and event data retention periods are two months, with reset on new activity disabled. These settings concern applicable user- and event-level data; aggregated reports and other provider records may follow different retention periods. They do not determine how long browser cookies or business email records remain.</p>
           <p>Enquiry correspondence and operational records may be kept as needed for communication, project administration, security and applicable obligations. Retention varies by record and provider. No internet transmission or storage method is completely secure.</p>
         </Section>
         <Section id="rights" title="7. Privacy requests and contact">
-          <p>Depending on applicable law, you may have rights to access, correct, delete or otherwise control information relating to you. To ask about our handling of your information, withdraw an applicable permission or make a privacy request, email <a className={linkClass} href="mailto:offical.csdevstudio@gmail.com">offical.csdevstudio@gmail.com</a>. Please describe your request without sending unnecessary sensitive information. Requests may require reasonable verification and may be subject to applicable legal obligations.</p>
-          <p>CS Dev Studio may update this notice when the website or its data practices change. Please refer to this page for the current version.</p>
+          <p>Depending on applicable law, including the Digital Personal Data Protection Act, 2023 and its rules as their relevant provisions come into force, you may have rights to access information about processing, correct or erase personal data, withdraw consent and seek grievance redressal. For website privacy requests and grievances, the responsible contact is the CS Dev Studio Privacy Contact (business owner or designated representative). To ask about our handling of your information, withdraw an applicable permission or make a privacy request, email <a className={linkClass} href="mailto:offical.csdevstudio@gmail.com">offical.csdevstudio@gmail.com</a>. Please describe your request without sending unnecessary sensitive information. We aim to provide an initial response within 15 working days, subject to any shorter applicable legal deadline. Resolution may require additional time, reasonable verification or compliance with applicable legal obligations. Where available under applicable law, you may escalate an unresolved grievance to the competent authority after using our grievance process.</p>
+        </Section>
+        <Section id="children" title="8. Children’s privacy">
+          <p>This website and its services are intended for people aged 18 or older. We do not knowingly collect personal data from children under 18. If you believe a child has provided information, please contact us so that we can investigate and take appropriate action, including deletion where applicable.</p>
+        </Section>
+        <Section id="updates" title="9. Changes to this notice">
+          <p>CS Dev Studio may update this notice when the website or its data practices change. Please refer to this page for the current version and last updated date. For service boundaries and acceptable use, see our <Link to="/terms" className={linkClass}>Terms of Service &amp; Legal Disclaimer</Link>.</p>
         </Section>
         <Link to="/" className={linkClass}>Return to homepage</Link>
       </div>

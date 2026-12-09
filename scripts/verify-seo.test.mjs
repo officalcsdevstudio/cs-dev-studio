@@ -49,6 +49,13 @@ const routes = [
     structuredType: 'WebPage',
     privacy: true,
   },
+  {
+    path: 'dist/terms/index.html',
+    title: 'Terms of Service | CS Dev Studio',
+    canonical: origin + '/terms',
+    structuredType: 'WebPage',
+    privacy: true,
+  },
 ];
 
 const descriptions = new Set();

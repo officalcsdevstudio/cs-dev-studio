@@ -11,6 +11,7 @@ const FlutterService = lazy(() => import('./pages/FlutterService'));
 const AndroidService = lazy(() => import('./pages/AndroidService'));
 const WebService = lazy(() => import('./pages/WebService'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const TermsOfService = lazy(() => import('./pages/TermsOfService'));
 const AllProjects = lazy(() => import('./pages/AllProjects'));
 
 // Lightweight starry background. Only the homepage loads a WebGL robot canvas.
@@ -46,6 +47,7 @@ export default function App() {
             <Route path="/services/web-development" element={<WebService />} />
             <Route path="/portfolio" element={<AllProjects />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<TermsOfService />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
