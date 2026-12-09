@@ -14,15 +14,15 @@ const pages = {
   },
   '/services/flutter-app-development': {
     title: 'Flutter App Development Services in India | CS Dev Studio',
-    description: 'CS Dev Studio develops custom Flutter apps with Dart, responsive mobile interfaces and API integrations. Explore our approach and discuss your app project.',
+    description: 'Custom Flutter app development in India with Dart, cross-platform UI and API integration. Discuss Android and iOS requirements, testing and release scope.',
   },
   '/services/android-app-development': {
     title: 'Custom Android App Development Services in India | CS Dev Studio',
-    description: 'Plan custom Android apps with CS Dev Studio using Kotlin, Java and native Android tools. Explore business workflows, integrations and project examples.',
+    description: 'Custom Android app development in India using Kotlin and Java. Discuss business apps, device integration, API connectivity and testing with CS Dev Studio.',
   },
   '/services/web-development': {
     title: 'Business Website Development Services in India | CS Dev Studio',
-    description: 'CS Dev Studio builds responsive business websites and web applications with React, accessible interfaces, API integration and optional interactive 3D experiences.',
+    description: 'Website development in India for businesses: responsive React websites, web apps and enquiry flows. Discuss technical SEO, hosting and project requirements.',
   },
   '/terms': {
     title: 'Terms of Service | CS Dev Studio',
