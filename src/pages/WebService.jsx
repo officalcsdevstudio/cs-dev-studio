@@ -66,6 +66,8 @@ export default function WebService() {
           <div><h3 className="text-xl font-bold mb-2">Will the website work on mobile devices?</h3><p className="text-gray-300">Responsive layouts are designed for phones, tablets and desktop screens. Device and browser testing requirements are agreed during project planning.</p></div>
           <div><h3 className="text-xl font-bold mb-2">How much does a business website cost?</h3><p className="text-gray-300">Cost depends on page count, content, custom functionality, integrations and design requirements. Share your scope to discuss an appropriate approach.</p></div>
           <div><h3 className="text-xl font-bold mb-2">Can you help with technical SEO and performance?</h3><p className="text-gray-300">We can plan page-specific metadata, crawlable navigation, sitemap coverage and performance checks. Search rankings and traffic depend on many factors and cannot be guaranteed.</p></div>
+          <div><h3 className="text-xl font-bold mb-2">What do I need to prepare for a business website?</h3><p className="text-gray-300">Bring your business details, service descriptions, brand assets and examples of the pages you need. We can discuss a site structure, enquiry form, mobile layouts and any existing domain or hosting setup before estimating the work.</p></div>
+          <div><h3 className="text-xl font-bold mb-2">Who manages hosting, updates and website handover?</h3><p className="text-gray-300">Agree on domain ownership, hosting access, deployment, source-code deliverables and maintenance responsibilities before the project starts. Ongoing updates or support can be discussed as a separate scope; they are not automatically included.</p></div>
         </div>
       </section>
       <section className="max-w-4xl">
