@@ -265,6 +265,8 @@ const ContactSection = () => {
               ></textarea>
             </div>
 
+            <p className="text-sm text-gray-300 leading-relaxed">We use the information you submit to respond to your enquiry through EmailJS and our business email. Please do not include sensitive information. See our <Link to="/privacy" className="text-cyan-300 underline underline-offset-4">Privacy Policy</Link>.</p>
+
             {statusMessage.text && (
               <div role={statusMessage.type === 'error' ? 'alert' : 'status'} aria-live={statusMessage.type === 'error' ? 'assertive' : 'polite'} className={`p-4 rounded-xl text-sm font-semibold transition-all ${
                 statusMessage.type === 'success' ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400' : 'bg-rose-500/10 border border-rose-500/30 text-rose-400'

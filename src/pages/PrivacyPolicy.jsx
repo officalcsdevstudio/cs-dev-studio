@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { analytics } from '../lib/analytics';
 
 const linkClass = 'text-cyan-300 underline underline-offset-4 break-words hover:text-white';
 function External({ href, children }) {
@@ -29,6 +30,7 @@ export default function PrivacyPolicy() {
           <p>The Quick Help feature uses predefined responses in your browser. Its questions and answers are held in the current page session; the feature does not send your conversation to a remote AI service. Reloading the page clears that in-memory conversation.</p>
         </Section>
         <Section id="analytics" title="3. Optional Google Analytics and cookies">
+          <p className="border border-white/10 rounded-lg p-3 text-white">{analytics?.available ? "Optional analytics is available on this website. It starts only if you allow it." : "Google Analytics is not active on this version of the website. The following information describes the planned optional analytics feature."}</p>
           <p>If analytics is available and you select Allow analytics, our website loads Google Analytics 4 to understand visits, navigation, engagement, traffic sources and accepted contact-form submissions. Google may process technical browser information, approximate country or region, timestamps, referrer information and cookie-based identifiers. An accepted enquiry event records the fact of an accepted send, not the contents of your form or confirmation of email delivery.</p>
           <p>We configure Google Analytics without advertising personalization, Google Signals or user-provided data collection. Granular location and device data collection and Enhanced Measurement are disabled in the configured property. We limit measured routes and skip potentially sensitive URLs and referrers. Email and selected query-parameter redaction provide an additional safeguard, not a guarantee against every possible disclosure.</p>
           <div className="rounded-xl border border-white/10 bg-white/5 p-5 space-y-3">

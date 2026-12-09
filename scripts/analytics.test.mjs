@@ -4,7 +4,7 @@ import { createAnalytics, publicPath, safeReferrer, clearAnalyticsCookies, safeM
 function fixture(id = 'G-TEST123', hostname = 'www.csdevstudio.com', referrer = 'https://example.com/') {
   const storage = new Map(), scripts = [], cookieWrites = [], win = { location: { hostname, protocol: 'https:', pathname: '/' }, localStorage: { getItem: k => storage.get(k) || null, setItem: (k,v) => storage.set(k,v) } };
   const doc = { set cookie(value) { cookieWrites.push(value); }, referrer, createElement: () => ({}), head: { appendChild: s => scripts.push(s) } };
-  const a = createAnalytics(win, doc, id);
+  const a = createAnalytics(win, doc, id, true);
   return { a, win, scripts, cookieWrites, events: () => (win.dataLayer || []).map(x=>Array.from(x)) };
 }
 test('missing ID and preview hosts never load tracking', () => {
@@ -72,4 +72,17 @@ test('referrer and route guard prevents initialization on potentially private co
   const f=fixture(); f.win.location.pathname='/unknown'; f.a.accept('/unknown');
   assert.equal(f.scripts.length,0);
   assert.equal(safeMeasurementContext({pathname:'/',hash:'#contact'},'https://example.com/'),true);
+});
+test('release gate is fail-closed even with valid production host, ID and stored consent', () => {
+  const {win} = fixture();
+  const scripts = [];
+  win.localStorage.setItem('csdev.analytics-consent.v1','accepted');
+  const doc = {referrer:'', createElement:()=>({}), head:{appendChild:s=>scripts.push(s)}};
+  for (const flag of [undefined, false, 'true', 'false']) {
+    const a = createAnalytics(win,doc,'G-TEST123',flag);
+    assert.equal(a.available,false);
+    a.accept('/'); a.trackPage('/'); a.lead();
+    assert.equal(scripts.length,0);
+    assert.equal(win.dataLayer,undefined);
+  }
 });

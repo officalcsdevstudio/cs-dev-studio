@@ -44,9 +44,9 @@ export function clearAnalyticsCookies(doc, id) {
     }
   }
 }
-export function createAnalytics(win, doc, id) {
+export function createAnalytics(win, doc, id, releaseEnabled = false) {
   let enabled = false, initialized = false, lastPath = null;
-  const available = validMeasurementId(id) && win.location.hostname === 'www.csdevstudio.com' && win.location.protocol === 'https:';
+  const available = releaseEnabled === true && validMeasurementId(id) && win.location.hostname === 'www.csdevstudio.com' && win.location.protocol === 'https:';
   const send = (...args) => win.gtag(...args);
   function choice() {
     try { return win.localStorage.getItem(CONSENT_KEY); } catch { return null; }
@@ -115,5 +115,5 @@ export function createAnalytics(win, doc, id) {
   return { available, choice, accept, decline, trackPage, lead };
 }
 const id = import.meta.env?.VITE_GA4_MEASUREMENT_ID;
-export const analytics = typeof window === 'undefined' ? null : createAnalytics(window, document, id);
+export const analytics = typeof window === 'undefined' ? null : createAnalytics(window, document, id, import.meta.env?.VITE_GA4_ENABLED === 'true');
 export const recordLead = () => { try { analytics?.lead(); } catch { /* analytics must never break contact submission */ } };
