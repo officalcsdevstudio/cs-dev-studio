@@ -281,6 +281,25 @@ try {
           assert.equal(workerState.result.value.active, true, 'desktop must actually render in the worker, not silently fall back');
         }
       }
+      if (item.name === 'mobile-home') {
+        const evaluate = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true })).result.value;
+        await until(() => evaluate('!!document.querySelector("canvas[data-robot-model-ready=true][data-robot-animation-running=true][data-robot-render-paused=false]")'), 'mobile robot animation running', 30000);
+        await evaluate('window.__robotCanvas = document.querySelector("[data-robot-viewport] canvas"); true');
+        await evaluate('window.scrollTo(0, document.body.scrollHeight); true');
+        await until(() => evaluate('window.__robotCanvas?.dataset.robotRenderPaused === "true" && window.__robotCanvas.getBoundingClientRect().bottom < 0'), 'mobile robot offscreen pause', 10000);
+        await evaluate('document.querySelector("[data-robot-viewport]").scrollIntoView({block:"center"}); true');
+        await until(() => evaluate('window.__robotCanvas === document.querySelector("[data-robot-viewport] canvas") && window.__robotCanvas.dataset.robotRenderPaused === "false"'), 'mobile robot resumes same canvas', 10000);
+        // Test visibility event handling without relying on headless tab focus behavior.
+        try {
+          await evaluate('Object.defineProperty(document, "hidden", {configurable:true, get:()=>true}); document.dispatchEvent(new Event("visibilitychange")); true');
+          await until(() => evaluate('window.__robotCanvas?.dataset.robotRenderPaused === "true"'), 'mobile robot hidden-tab pause', 10000);
+        } finally {
+          await evaluate('delete document.hidden; document.dispatchEvent(new Event("visibilitychange")); true');
+        }
+        await until(() => evaluate('window.__robotCanvas?.dataset.robotRenderPaused === "false"'), 'mobile robot visible-tab resume', 10000);
+        await evaluate('delete window.__robotCanvas; true');
+        console.log('PASS mobile-home: Robot pauses offscreen and on hidden-tab event, resumes same canvas');
+      }
       await send('Runtime.evaluate', { expression: 'window.scrollTo(0, 0)' });
     } else if (item.path !== '/privacy') {
       assert.ok(state.serviceItems >= 3, item.name + ': expected project/service cards');
