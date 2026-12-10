@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 const projects = [
   {
     title: 'Dairy Seva',
+    serviceHref: '/services/android-app-development',
+    serviceLabel: 'Custom Android app development',
     category: 'Android App Project',
     summary: 'Dairy Seva is a dairy delivery and billing app concept. The supplied app screens show per-customer milk delivery entries, bill status, itemized invoices and UPI payment guidance.',
     focus: 'Morning/evening milk delivery records, customer balances and bill preparation.',
@@ -18,6 +20,8 @@ const projects = [
   },
   {
     title: 'Weather Alive 3D',
+    serviceHref: '/services/flutter-app-development',
+    serviceLabel: 'Flutter app development services',
     category: '3D Weather App & Home Widget',
     summary: 'Owner-supplied screens show a branded weather experience, a miniature 3D landscape with temperature and a three-day forecast, and a weather widget placed on an Android home screen.',
     focus: '3D weather scene design, city temperature display, forecast cards and home-screen widget layout.',
@@ -32,6 +36,8 @@ const projects = [
   },
   {
     title: 'AT Solar',
+    serviceHref: '/services/web-development',
+    serviceLabel: 'Business website development',
     category: 'Mobile App & Website Project',
     summary: 'The owner-supplied AT Solar app screens show sign-in, a visual solar-energy dashboard, energy reporting, a device list and account/support settings. Two supplied website captures also document a mobile storefront homepage and its navigation menu.',
     focus: 'Mobile solar-energy dashboard and reports, plus responsive storefront presentation and shopping/navigation flow.',
@@ -154,7 +160,7 @@ export default function AllProjects({ initialVisible = false }) {
           App & Website <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">Project Work</span>
         </h1>
         <p className="text-gray-300 text-lg leading-relaxed">
-          Explore selected project overviews in Android app development, Flutter interfaces and responsive website design.
+          Explore selected project overviews in Android app development, Flutter interfaces and responsive website design. For a new project, compare our <Link to="/services" className="text-cyan-300 underline underline-offset-4 hover:text-white">app and web development services</Link>.
         </p>
         <p className="text-gray-400 text-sm mt-3">
           Dairy Seva screenshots use sample data. Weather Alive 3D has three owner-supplied previews. AT Solar has five owner-supplied app previews with identifying information hidden, plus two mobile website captures.
@@ -184,6 +190,7 @@ export default function AllProjects({ initialVisible = false }) {
                   <p className="text-xs text-gray-400 mt-3">{project.evidenceNote}</p>
                 </div>
               )}
+              <Link to={project.serviceHref} className="text-cyan-300 text-sm font-semibold underline underline-offset-4 hover:text-white">{project.serviceLabel}</Link>
               <div className="flex flex-wrap gap-2 mt-auto" aria-label="Technologies">
                 {project.tech.map((tech) => <span key={tech} className="text-xs font-semibold text-cyan-200 bg-cyan-500/10 px-3 py-1.5 rounded-full border border-cyan-500/20">{tech}</span>)}
               </div>

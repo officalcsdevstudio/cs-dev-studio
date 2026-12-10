@@ -169,6 +169,20 @@ test('Four additional pages contain visible original content and links before Ja
 });
 
 
+test('Portfolio contains descriptive crawlable links to matching development services', () => {
+  const html = readFileSync('dist/portfolio/index.html', 'utf8');
+  const expected = [
+    ['/services', 'app and web development services'],
+    ['/services/android-app-development', 'Custom Android app development'],
+    ['/services/flutter-app-development', 'Flutter app development services'],
+    ['/services/web-development', 'Business website development'],
+  ];
+  const anchors = [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
+  for (const [href, label] of expected) {
+    assert.ok(anchors.some(a => a[1] === href && a[2] === label), 'Missing descriptive link: ' + href);
+  }
+});
+
 test('Homepage contains original sections and safe, disabled form before hydration', () => {
   const html = readFileSync('dist/index.html', 'utf8');
   const body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/)?.[1] || '';
