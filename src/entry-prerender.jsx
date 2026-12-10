@@ -10,7 +10,10 @@ import AllProjects from './pages/AllProjects';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 
+import Home from './pages/Home';
+
 const pages = {
+  '/': Home,
   '/services': AllServices,
   '/portfolio': AllProjects,
   '/privacy': PrivacyPolicy,
