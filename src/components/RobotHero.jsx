@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF, Stage, PresentationControls, useAnimations } from '@react-three/drei';
 
@@ -157,7 +157,43 @@ function DesktopRenderBudget() {
 export default function RobotHero() {
   const desktop = window.matchMedia('(min-width: 768px)').matches;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return <Canvas dpr={desktop ? 1 : [1, 1.5]} shadows={!desktop} camera={{ fov:45 }} aria-label="Interactive 3D robot illustration">
+  const canvasRef = useRef(null);
+  const [rendering, setRendering] = useState(true);
+
+  useEffect(() => {
+    if (desktop || !canvasRef.current) return;
+    const canvas = canvasRef.current;
+    let intersecting = true;
+    const sync = () => setRendering(intersecting && !document.hidden);
+    const observer = 'IntersectionObserver' in window
+      ? new IntersectionObserver(([entry]) => {
+          intersecting = entry.isIntersecting;
+          sync();
+        })
+      : null;
+    if (observer) {
+      const rect = canvas.getBoundingClientRect();
+      intersecting = rect.bottom > 0 && rect.top < window.innerHeight &&
+        rect.right > 0 && rect.left < window.innerWidth;
+      observer.observe(canvas);
+    }
+    document.addEventListener('visibilitychange', sync);
+    sync();
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [desktop]);
+
+  useEffect(() => {
+    if (!desktop && canvasRef.current) {
+      canvasRef.current.dataset.robotRenderPaused = String(!rendering);
+    }
+  }, [desktop, rendering]);
+
+  // Keep the mounted scene and mixer state. R3F restarts its clock when the
+  // frameloop resumes, so time spent offscreen is not applied to the animation.
+  return <Canvas ref={canvasRef} frameloop={desktop || rendering ? 'always' : 'never'} dpr={desktop ? 1 : [1, 1.5]} shadows={!desktop} camera={{ fov:45 }} aria-label="Interactive 3D robot illustration">
     <RobotScene desktop={desktop} reducedMotion={reducedMotion} />
   </Canvas>;
 }
