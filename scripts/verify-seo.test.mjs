@@ -220,3 +220,30 @@ test('Homepage embeds the exact compiled stylesheet; other routes retain shared 
     assert.ok(!html.includes('data-home-css'));
   }
 });
+
+
+test('Each public page preloads only its own route chunk', () => {
+  const entries = {
+    'index.html': 'Home',
+    'services/index.html': 'AllServices',
+    'portfolio/index.html': 'AllProjects',
+    'privacy/index.html': 'PrivacyPolicy',
+    'terms/index.html': 'TermsOfService',
+    'services/flutter-app-development/index.html': 'FlutterService',
+    'services/android-app-development/index.html': 'AndroidService',
+    'services/web-development/index.html': 'WebService',
+  };
+  for (const [file, name] of Object.entries(entries)) {
+    const html = readFileSync('dist/' + file, 'utf8');
+    const links = [...html.matchAll(/<link\b[^>]*rel="modulepreload"[^>]*>/g)].map(m => m[0]);
+    const expected = links.filter(tag => tag.includes('/assets/' + name + '-'));
+    assert.equal(expected.length, 1, 'Missing route preload: ' + name);
+    const href = expected[0].match(/href="(\/assets\/[^"]+\.js)"/)?.[1];
+    assert.ok(href);
+    assert.ok(readFileSync('dist' + href).length > 0);
+    assert.ok(!links.some(tag => /Robot|three|AIChatbot|emailjs/i.test(tag)));
+    for (const other of Object.values(entries).filter(n => n !== name)) {
+      assert.ok(!links.some(tag => tag.includes('/assets/' + other + '-')));
+    }
+  }
+});
