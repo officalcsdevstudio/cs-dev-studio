@@ -172,7 +172,7 @@ export function RobotScene({desktop, reducedMotion}) {
               <RobotModel scale={0.01} />
             </Stage>
             <hemisphereLight args={['#d9e5ff', '#7a8191', 0.8]} />
-          </> : <Stage environment="city" intensity={0.5} contactShadow={false}>
+          </> : <Stage environment={{ files: '/robot-environment-7afe4c2f.hdr' }} intensity={0.5} contactShadow={false}>
             <RobotModel scale={0.01} />
           </Stage>}
         </PresentationControls>
