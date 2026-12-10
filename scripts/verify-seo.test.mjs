@@ -131,7 +131,7 @@ test('Three service routes contain real prerendered headings, FAQs and links', (
   for (const [slug, heading, faq] of expected) {
     const html = readFileSync('dist/services/' + slug + '/index.html', 'utf8');
     const body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/)?.[1] || '';
-    assert.ok(body.includes('data-prerendered="service"'));
+    assert.ok(body.includes('data-prerendered="page"'));
     assert.equal((body.match(/<h1\b/g) || []).length, 1);
     assert.ok(body.match(/<h1[^>]*>[\s\S]*?<\/h1>/)?.[0].includes(heading));
     assert.ok(body.includes(faq));
@@ -140,7 +140,33 @@ test('Three service routes contain real prerendered headings, FAQs and links', (
     assert.ok(!body.includes('id="analytics-privacy"'));
     assert.ok(!body.includes('googletagmanager.com'));
   }
-  for (const path of ['index.html','services/index.html','portfolio/index.html','privacy/index.html','terms/index.html']) {
-    assert.ok(!readFileSync('dist/' + path, 'utf8').includes('data-prerendered="service"'), 'Non-pilot route changed');
+  for (const path of ['index.html']) {
+    assert.ok(!readFileSync('dist/' + path, 'utf8').includes('data-prerendered="page"'), 'Homepage changed');
+  }
+});
+
+
+test('Four additional pages contain visible original content and links before JavaScript', () => {
+  const expected = [
+    ['services', 'Development Services', 'Backend &amp; Cloud Integration'],
+    ['portfolio', 'Project Work', 'Dairy Seva'],
+    ['privacy', 'Privacy Policy', 'Optional analytics depends on the website configuration'],
+    ['terms', 'Terms of Service', 'Authorized reverse engineering'],
+  ];
+  for (const [path, heading, content] of expected) {
+    const html = readFileSync('dist/' + path + '/index.html', 'utf8');
+    const body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/)?.[1] || '';
+    assert.ok(body.includes('data-prerendered="page"'));
+    assert.equal((body.match(/<h1\b/g) || []).length, 1);
+    assert.ok(body.match(/<h1[^>]*>[\s\S]*?<\/h1>/)?.[0].includes(heading));
+    assert.ok(body.includes(content));
+    assert.ok(body.includes('href="/"'));
+    assert.ok(!/<main[^>]*style="[^"]*opacity:0(?:;|")/.test(body));
+    assert.ok(!body.includes('id="analytics-privacy"'));
+    assert.ok(!body.includes('googletagmanager.com'));
+    if (path === 'portfolio') {
+      assert.equal((body.match(/<img\b/g) || []).length, 14);
+      assert.equal((body.match(/loading="lazy"/g) || []).length, 14);
+    }
   }
 });

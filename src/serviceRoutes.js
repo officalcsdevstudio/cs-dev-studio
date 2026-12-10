@@ -1,5 +1,9 @@
-// Only these three public pages participate in the prerender pilot.
-export const serviceLoaders = {
+// All non-home public routes use build-time prerendering.
+export const pageLoaders = {
+  '/services': () => import('./pages/AllServices.jsx'),
+  '/portfolio': () => import('./pages/AllProjects.jsx'),
+  '/privacy': () => import('./pages/PrivacyPolicy.jsx'),
+  '/terms': () => import('./pages/TermsOfService.jsx'),
   '/services/flutter-app-development': () => import('./pages/FlutterService.jsx'),
   '/services/android-app-development': () => import('./pages/AndroidService.jsx'),
   '/services/web-development': () => import('./pages/WebService.jsx'),

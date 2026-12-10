@@ -19,15 +19,15 @@ try {
       rollupOptions: { output: { entryFileNames: 'render.mjs' } },
     },
   });
-  const { paths, renderService } = await import(pathToFileURL(join(temp, 'render.mjs')).href);
+  const { paths, renderPage } = await import(pathToFileURL(join(temp, 'render.mjs')).href);
   for (const path of paths) {
     const file = join(root, 'dist', path.slice(1), 'index.html');
     const html = await readFile(file, 'utf8');
     const marker = '<div id="root"></div>';
     if (html.split(marker).length !== 2) throw new Error('Missing or duplicate HTML root: ' + path);
-    const content = renderService(path);
+    const content = renderPage(path);
     if (!content.includes('<main') || !content.includes('<h1')) throw new Error('Incomplete prerender: ' + path);
-    await writeFile(file, html.replace(marker, () => '<div id="root" data-prerendered="service">' + content + '</div>'));
+    await writeFile(file, html.replace(marker, () => '<div id="root" data-prerendered="page">' + content + '</div>'));
     console.log('Prerendered ' + path + ' (' + Buffer.byteLength(content) + ' bytes)');
   }
 } finally {

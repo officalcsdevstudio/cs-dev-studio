@@ -1,16 +1,10 @@
 import { lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import SiteShell from './components/SiteShell';
-import { serviceLoaders } from './serviceRoutes';
+import { pageLoaders } from './serviceRoutes';
 
 const Home = lazy(() => import('./pages/Home'));
-const AllServices = lazy(() => import('./pages/AllServices'));
-const FlutterService = lazy(serviceLoaders['/services/flutter-app-development']);
-const AndroidService = lazy(serviceLoaders['/services/android-app-development']);
-const WebService = lazy(serviceLoaders['/services/web-development']);
-const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
-const TermsOfService = lazy(() => import('./pages/TermsOfService'));
-const AllProjects = lazy(() => import('./pages/AllProjects'));
+const lazyPages = Object.entries(pageLoaders).map(([path, load]) => [path, lazy(load)]);
 
 const NotFound = () => (
   <main className="relative z-10 min-h-[70vh] flex flex-col justify-center items-center text-center px-6 py-16">
@@ -20,22 +14,17 @@ const NotFound = () => (
   </main>
 );
 
-export default function App({ initialServicePath, InitialService } = {}) {
-  const Flutter = initialServicePath === '/services/flutter-app-development' && InitialService ? InitialService : FlutterService;
-  const Android = initialServicePath === '/services/android-app-development' && InitialService ? InitialService : AndroidService;
-  const Web = initialServicePath === '/services/web-development' && InitialService ? InitialService : WebService;
+export default function App({ initialPath, InitialPage } = {}) {
   return (
     <Router>
-      <SiteShell prerendered={Boolean(InitialService)}>
+      <SiteShell prerendered={Boolean(InitialPage)}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/services" element={<AllServices />} />
-          <Route path="/services/flutter-app-development" element={<Flutter />} />
-          <Route path="/services/android-app-development" element={<Android />} />
-          <Route path="/services/web-development" element={<Web />} />
-          <Route path="/portfolio" element={<AllProjects />} />
-          <Route path="/privacy" element={<PrivacyPolicy />} />
-          <Route path="/terms" element={<TermsOfService />} />
+          {lazyPages.map(([path, LazyPage]) => {
+            const isInitial = initialPath === path && Boolean(InitialPage);
+            const Page = isInitial ? InitialPage : LazyPage;
+            return <Route key={path} path={path} element={<Page initialVisible={isInitial} />} />;
+          })}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </SiteShell>
