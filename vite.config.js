@@ -19,6 +19,8 @@ export default defineConfig({
   worker: { format: 'es' },
   build: {
     manifest: true,
+    // There is one shared stylesheet; do not attach it to lazy JS chunks.
+    cssCodeSplit: false,
     rollupOptions: {
       input: {
         home: fileURLToPath(new URL('./index.html', import.meta.url)),
