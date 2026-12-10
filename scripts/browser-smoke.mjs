@@ -152,6 +152,16 @@ try {
     assert.equal(state.url, item.path, item.name + ': incorrect route');
     assert.ok(state.pageWidth <= state.viewport + 2, item.name + ': horizontal page overflow ' + state.pageWidth + ' > ' + state.viewport);
 
+    // Static content can arrive before React event handlers. Wait for real
+    // interactive readiness rather than treating the H1 as hydration proof.
+    await until(async () => {
+      const ready = await send('Runtime.evaluate', {
+        expression: "document.querySelector('nav[aria-label=\\\"Primary navigation\\\"]')?.dataset.interactive === 'true'",
+        returnByValue: true,
+      });
+      return ready.result.value;
+    }, item.name + ' navigation hydration');
+
     // Mobile navigation is only mounted when the menu is opened.
     if (item.width <= 500) {
       await send('Runtime.evaluate', {
