@@ -256,9 +256,9 @@ test('Immutable caching is restricted to build-generated hashed JS and CSS', asy
   assert.deepEqual(config.routes[0], {
     src, headers: { 'Cache-Control': 'public, max-age=31536000, immutable' }, continue: true,
   });
-  assert.deepEqual(config.routes[1], { handle: 'filesystem' });
-  assert.deepEqual(config.routes.at(-1), { src, status: 404, headers: { 'Cache-Control': 'no-store' } });
-  assert.equal(config.routes.length, 17);
+  assert.deepEqual(config.routes[2], { handle: 'filesystem' });
+  assert.deepEqual(config.routes.at(-2), { src, status: 404, headers: { 'Cache-Control': 'no-store' } });
+  assert.equal(config.routes.length, 20);
   for (const route of ['services', 'portfolio', 'privacy', 'terms', 'services/flutter-app-development', 'services/android-app-development', 'services/web-development']) {
     for (const suffix of ['', '/']) {
       assert.ok(config.routes.some(r => r.src === '^/' + route + suffix + '$' && r.dest === '/' + route + '/index.html'));
@@ -288,4 +288,33 @@ test('Robot environment is local and retains the original HDR bytes', async () =
   const source = readFileSync('src/components/RobotHero.jsx', 'utf8');
   assert.ok(source.includes("environment={{ files: '/" + asset + "' }}"));
   assert.ok(!source.includes('environment="city"'));
+});
+
+test('Versioned Robot assets preserve bytes and protect legacy and missing URLs', async () => {
+  const { createHash } = await import('node:crypto');
+  const { readdirSync, existsSync } = await import('node:fs');
+  const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  const src = '^/robot-(?:model-[a-f0-9]{8}\\.glb|environment-[a-f0-9]{8}\\.hdr)$';
+  assert.deepEqual(config.routes[1], {
+    src, headers: { 'Cache-Control': 'public, max-age=31536000, immutable' }, continue: true,
+  });
+  assert.deepEqual(config.routes[3], { src: '^/robot\\.glb$', dest: '/robot-model-99b2e9fe.glb' });
+  assert.deepEqual(config.routes.at(-1), { src, status: 404, headers: { 'Cache-Control': 'no-store' } });
+  const assets = {
+    'robot-model-99b2e9fe.glb': '99b2e9fe9331fd6661ea79d6fc6e6a07f5aa509455520feaf59483d3f5070c17',
+    'robot-environment-7afe4c2f.hdr': '7afe4c2f9700ee78c7477c53fa355463d7dda1fdede401432d6b5f9ff0a95696',
+  };
+  const matcher = new RegExp(src);
+  for (const dir of ['public', 'dist']) {
+    assert.ok(!existsSync(dir + '/robot.glb'));
+    assert.deepEqual(readdirSync(dir).filter(n => matcher.test('/' + n)).sort(), Object.keys(assets).sort());
+    for (const [name, expected] of Object.entries(assets)) {
+      assert.equal(createHash('sha256').update(readFileSync(dir + '/' + name)).digest('hex'), expected);
+      assert.ok(name.includes(expected.slice(0, 8)));
+    }
+  }
+  assert.ok(readFileSync('src/components/RobotHero.jsx', 'utf8').includes("useGLTF('/robot-model-99b2e9fe.glb')"));
+  for (const path of ['/robot.glb', '/robot-model.glb', '/robot-environment.hdr', '/robot-model-123.glb', '/robot-model-99b2e9fe.html', '/robots.txt']) {
+    assert.ok(!matcher.test(path), path);
+  }
 });

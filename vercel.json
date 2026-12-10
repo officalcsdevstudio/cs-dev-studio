@@ -9,7 +9,18 @@
       "continue": true
     },
     {
+      "src": "^/robot-(?:model-[a-f0-9]{8}\\.glb|environment-[a-f0-9]{8}\\.hdr)$",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      },
+      "continue": true
+    },
+    {
       "handle": "filesystem"
+    },
+    {
+      "src": "^/robot\\.glb$",
+      "dest": "/robot-model-99b2e9fe.glb"
     },
     {
       "src": "^/services$",
@@ -69,6 +80,13 @@
     },
     {
       "src": "^/assets/[A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8}\\.(js|css)$",
+      "status": 404,
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    {
+      "src": "^/robot-(?:model-[a-f0-9]{8}\\.glb|environment-[a-f0-9]{8}\\.hdr)$",
       "status": 404,
       "headers": {
         "Cache-Control": "no-store"

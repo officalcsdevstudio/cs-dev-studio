@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF, Stage, PresentationControls, useAnimations } from '@react-three/drei';
 
 function RobotModel(props) {
-  const { scene, animations } = useGLTF('/robot.glb');
+  const { scene, animations } = useGLTF('/robot-model-99b2e9fe.glb');
   const { actions, names } = useAnimations(animations, scene);
   const canvas = useThree(state => state.gl.domElement);
   useEffect(() => {
