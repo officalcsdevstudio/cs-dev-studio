@@ -283,6 +283,21 @@ export default function AllProjects({ initialVisible = false }) {
         </div>
       </section>
 
+      <section className="mt-16 max-w-4xl bg-white/5 border border-white/10 rounded-2xl p-7" aria-labelledby="studio-case-study">
+        <p className="text-cyan-300 font-semibold mb-3">Independent developer portfolio · Own website</p>
+        <h2 id="studio-case-study" className="text-3xl font-bold mb-5">Case study: Building a responsive 3D website</h2>
+        <p className="text-gray-300 leading-relaxed mb-6">CS Dev Studio is our own website development project. The challenge was to keep an interactive 3D Robot experience while making service information accessible on mobile devices and available to search crawlers without waiting for JavaScript.</p>
+        <h3 className="text-xl font-bold mb-3">Development approach</h3>
+        <p className="text-gray-300 leading-relaxed mb-6">We used React, build-time prerendering, lazy-loaded 3D assets, a dedicated rendering Worker on supported browsers and an adaptive frame budget. We preserved the original Robot model and animation and tested mobile scrolling, zoom and navigation cleanup.</p>
+        <h3 className="text-xl font-bold mb-4">Measured results — 10 December 2026</h3>
+        <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+          <div className="bg-slate-950/30 border border-white/10 rounded-xl p-4"><dt className="text-gray-300 text-sm">HDR network transfer</dt><dd className="text-2xl font-bold text-cyan-300 mt-2">74% lower</dd><dd className="text-gray-400 text-sm mt-2">Measured production transfer, approximately 1,221 KB to 317 KB.</dd></div>
+          <div className="bg-slate-950/30 border border-white/10 rounded-xl p-4"><dt className="text-gray-300 text-sm">Idle rendering workload</dt><dd className="text-2xl font-bold text-cyan-300 mt-2">~50% fewer draws</dd><dd className="text-gray-400 text-sm mt-2">Physical Android test; touch interaction retained approximately 60 FPS.</dd></div>
+          <div className="bg-slate-950/30 border border-white/10 rounded-xl p-4"><dt className="text-gray-300 text-sm">Homepage Lighthouse</dt><dd className="text-2xl font-bold text-cyan-300 mt-2">100/100</dd><dd className="text-gray-400 text-sm mt-2">Performance, accessibility, best practices and SEO, desktop and simulated mobile audit.</dd></div>
+        </dl>
+        <p className="text-gray-400 text-sm leading-relaxed mb-6">These are dated lab and device measurements for our own website, not a guarantee of search rankings, client results, battery savings or performance on every device.</p>
+        <Link to="/services/web-development" className="text-cyan-300 font-semibold underline underline-offset-4 hover:text-white">Explore responsive website and web app development</Link>
+      </section>
       <section className="mt-16 max-w-3xl">
         <h2 className="text-3xl font-bold mb-4">Have a similar project in mind?</h2>
         <p className="text-gray-300 mb-7">Tell us what you would like to build and the requirements that matter most to you.</p>

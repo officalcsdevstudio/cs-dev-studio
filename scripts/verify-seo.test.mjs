@@ -183,6 +183,12 @@ test('Portfolio contains descriptive crawlable links to matching development ser
   }
 });
 
+test('Own website case study is prerendered with dated evidence and limitations', () => {
+  const html = readFileSync('dist/portfolio/index.html', 'utf8');
+  for (const s of ['id="studio-case-study"', 'Own website', '10 December 2026', '74% lower', '~50% fewer draws', 'not a guarantee of search rankings', 'Explore responsive website and web app development']) assert.ok(html.includes(s), s);
+  assert.ok(html.includes('href="/services/web-development"'));
+});
+
 test('Homepage contains original sections and safe, disabled form before hydration', () => {
   const html = readFileSync('dist/index.html', 'utf8');
   const body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/)?.[1] || '';
