@@ -294,6 +294,12 @@ try {
         if (workerSupport) {
           assert.equal(await evaluate('document.querySelector("canvas")?.dataset.robotWorkerMode'), 'mobile',
             'mobile must actually render in the Worker on supported Chrome');
+          await until(() => evaluate('document.querySelector("canvas")?.dataset.robotRenderFpsCap === "30"'), 'mobile idle render budget', 10000);
+          assert.equal(await evaluate('getComputedStyle(document.querySelector("canvas")).touchAction'), 'pan-y pinch-zoom', 'mobile scrolling and zoom gesture policy');
+          await evaluate('(()=>{const c=document.querySelector("canvas");c.dispatchEvent(new PointerEvent("pointermove",{pointerId:1,pointerType:"touch",isPrimary:true,bubbles:true,clientX:100,clientY:200}));return true})()');
+          await until(() => evaluate('document.querySelector("canvas")?.dataset.robotRenderFpsCap === "native"'), 'mobile interaction full-rate rendering', 5000);
+          await until(() => evaluate('document.querySelector("canvas")?.dataset.robotRenderFpsCap === "30"'), 'mobile return to idle render budget', 10000);
+          console.log('PASS mobile-home: adaptive render budget, input boost and return to idle');
         }
         await evaluate('window.__robotCanvas = document.querySelector("[data-robot-viewport] canvas"); true');
         await evaluate('window.scrollTo(0, document.body.scrollHeight); true');

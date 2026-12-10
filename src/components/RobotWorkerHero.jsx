@@ -9,7 +9,7 @@ export default function RobotWorkerHero() {
     const desktop = window.matchMedia('(min-width: 768px)').matches;
     const dpr = desktop ? 1 : Math.max(1, Math.min(1.5, window.devicePixelRatio || 1));
     const canvas = document.createElement('canvas');
-    canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:' + (desktop ? 'none' : 'auto');
+    canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:' + (desktop ? 'none' : 'pan-y pinch-zoom');
     canvas.setAttribute('aria-label', 'Interactive 3D robot illustration');
     parent.appendChild(canvas);
     let worker, timeout, observer, resizeObserver, stopped = false, rendered = false;
