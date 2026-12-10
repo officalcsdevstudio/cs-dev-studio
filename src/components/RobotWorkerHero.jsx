@@ -18,9 +18,21 @@ export default function RobotWorkerHero() {
     const fail = () => { if (!stopped) setFallback(true); };
     const post = (type, payload) => { if (!stopped) worker?.postMessage({ type, payload }); };
     const rect = () => { const r = canvas.getBoundingClientRect(); return { width: Math.max(1,r.width), height: Math.max(1,r.height), top:r.top, left:r.left }; };
+    // Allow bounded startup phases without mistaking a slow asset transfer for a dead Worker.
+    // Only a new initialization milestone renews the deadline; status heartbeats do not.
+    const startupDeadlines = { bootstrap: 15000, imports: 30000, assets: 45000 };
+    let startupPhase = 'bootstrap';
+    const clearWatchdog = () => { clearTimeout(timeout); timeout = undefined; };
     const updateWatchdog = () => {
-      if (rendered || document.hidden || !visible) { clearTimeout(timeout); timeout = undefined; }
-      else if (timeout === undefined) timeout = setTimeout(fail, 15000);
+      if (rendered || document.hidden || !visible) clearWatchdog();
+      else if (timeout === undefined) timeout = setTimeout(fail, startupDeadlines[startupPhase]);
+    };
+    const advanceStartup = phase => {
+      const next = startupPhase === 'bootstrap' ? 'imports' : startupPhase === 'imports' ? 'assets' : null;
+      if (rendered || phase !== next) return;
+      startupPhase = phase;
+      clearWatchdog();
+      updateWatchdog();
     };
     const visibility = () => {
       post('visibility', { hidden: document.hidden || !visible });
@@ -42,6 +54,7 @@ export default function RobotWorkerHero() {
     try {
       worker = new Worker(new URL('./robot-render.worker.js', import.meta.url), { type:'module' });
       worker.onmessage = ({data}) => {
+        if (data.type === 'startup') advanceStartup(data.phase);
         if (data.type === 'error') { console.warn('3D worker fallback',data.message); fail(); }
         if (data.type === 'status') {
           Object.assign(canvas.dataset, data.dataset);
