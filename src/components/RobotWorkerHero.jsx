@@ -2,19 +2,30 @@
 const LegacyRobot = lazy(() => import('./RobotHero'));
 export default function RobotWorkerHero() {
   const host = useRef(null);
-  const [fallback, setFallback] = useState(() => typeof Worker !== 'function' || !HTMLCanvasElement.prototype.transferControlToOffscreen || !window.matchMedia('(min-width: 768px)').matches);
+  const [fallback, setFallback] = useState(() => typeof Worker !== 'function' || !HTMLCanvasElement.prototype.transferControlToOffscreen);
   useEffect(() => {
     if (fallback || !host.current) return;
     const parent = host.current;
+    const desktop = window.matchMedia('(min-width: 768px)').matches;
+    const dpr = desktop ? 1 : Math.max(1, Math.min(1.5, window.devicePixelRatio || 1));
     const canvas = document.createElement('canvas');
-    canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none';
+    canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:' + (desktop ? 'none' : 'auto');
     canvas.setAttribute('aria-label', 'Interactive 3D robot illustration');
     parent.appendChild(canvas);
-    let worker, timeout, observer, resizeObserver, stopped = false, visible = true;
+    let worker, timeout, observer, resizeObserver, stopped = false, rendered = false;
+    const initialRect = canvas.getBoundingClientRect();
+    let visible = !('IntersectionObserver' in window) || (initialRect.bottom > 0 && initialRect.top < window.innerHeight && initialRect.right > 0 && initialRect.left < window.innerWidth);
     const fail = () => { if (!stopped) setFallback(true); };
     const post = (type, payload) => { if (!stopped) worker?.postMessage({ type, payload }); };
     const rect = () => { const r = canvas.getBoundingClientRect(); return { width: Math.max(1,r.width), height: Math.max(1,r.height), top:r.top, left:r.left }; };
-    const visibility = () => post('visibility', { hidden: document.hidden || !visible });
+    const updateWatchdog = () => {
+      if (rendered || document.hidden || !visible) { clearTimeout(timeout); timeout = undefined; }
+      else if (timeout === undefined) timeout = setTimeout(fail, 15000);
+    };
+    const visibility = () => {
+      post('visibility', { hidden: document.hidden || !visible });
+      updateWatchdog();
+    };
     const resize = () => post('resize', rect());
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const motionChange = () => post('motion', motion.matches);
@@ -34,13 +45,13 @@ export default function RobotWorkerHero() {
         if (data.type === 'error') { console.warn('3D worker fallback',data.message); fail(); }
         if (data.type === 'status') {
           Object.assign(canvas.dataset, data.dataset);
-          if (data.dataset.robotRendered === 'true') clearTimeout(timeout);
+          if (data.dataset.robotRendered === 'true') { rendered = true; updateWatchdog(); }
         }
       };
       worker.onerror = fail;
       const drawingSurface = canvas.transferControlToOffscreen();
-      worker.postMessage({type:'init',payload:{canvas:drawingSurface,size:rect(),reducedMotion:motion.matches,hidden:document.hidden}},[drawingSurface]);
-      timeout = setTimeout(fail,15000);
+      worker.postMessage({type:'init',payload:{canvas:drawingSurface,size:rect(),reducedMotion:motion.matches,hidden:document.hidden || !visible,desktop,dpr}},[drawingSurface]);
+      updateWatchdog();
       for(const name of eventNames) canvas.addEventListener(name,forward,{passive:name !== 'contextmenu'});
       resizeObserver = new ResizeObserver(resize); resizeObserver.observe(parent);
       if ('IntersectionObserver' in window) { observer = new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;visibility();}); observer.observe(canvas); }
