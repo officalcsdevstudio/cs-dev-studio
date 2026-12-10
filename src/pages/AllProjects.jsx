@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 
 const projects = [
@@ -149,12 +148,7 @@ const atSolarWebsiteScreens = [
 
 export default function AllProjects({ initialVisible = false }) {
   return (
-    <motion.main
-      className="w-full px-6 md:px-12 lg:px-20 xl:px-32 py-16 relative z-10 min-h-[85vh]"
-      initial={initialVisible ? false : { opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45 }}
-    >
+    <main className={`w-full px-6 md:px-12 lg:px-20 xl:px-32 py-16 relative z-10 min-h-[85vh]${initialVisible ? "" : " page-entry"}`}>
       <header className="mb-12 max-w-3xl">
         <h1 className="text-4xl md:text-6xl font-extrabold mb-6 leading-tight">
           App & Website <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">Project Work</span>
@@ -287,6 +281,6 @@ export default function AllProjects({ initialVisible = false }) {
         <p className="text-gray-300 mb-7">Tell us what you would like to build and the requirements that matter most to you.</p>
         <Link to="/#contact" className="inline-flex bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-full px-7 py-3 font-bold">Start a Conversation</Link>
       </section>
-    </motion.main>
+    </main>
   );
 }
