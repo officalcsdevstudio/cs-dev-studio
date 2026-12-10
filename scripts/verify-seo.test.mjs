@@ -140,9 +140,6 @@ test('Three service routes contain real prerendered headings, FAQs and links', (
     assert.ok(!body.includes('id="analytics-privacy"'));
     assert.ok(!body.includes('googletagmanager.com'));
   }
-  for (const path of ['index.html']) {
-    assert.ok(!readFileSync('dist/' + path, 'utf8').includes('data-prerendered="page"'), 'Homepage changed');
-  }
 });
 
 
@@ -169,4 +166,28 @@ test('Four additional pages contain visible original content and links before Ja
       assert.equal((body.match(/loading="lazy"/g) || []).length, 14);
     }
   }
+});
+
+
+test('Homepage contains original sections and safe, disabled form before hydration', () => {
+  const html = readFileSync('dist/index.html', 'utf8');
+  const body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/)?.[1] || '';
+  assert.ok(body.includes('data-prerendered="page"'));
+  assert.equal((body.match(/<h1\b/g) || []).length, 1);
+  for (const id of ['services','portfolio','contact']) assert.ok(body.includes('id="' + id + '"'));
+  for (const title of ['Dairy Seva','Weather Alive 3D','AT Solar']) assert.ok(body.includes(title));
+  assert.ok(body.includes('data-robot-viewport'));
+  assert.ok(body.includes('aria-label="3D robot preview"'));
+  assert.ok(!body.includes('<canvas'));
+  const form = body.match(/<form\b[\s\S]*?<\/form>/)?.[0];
+  assert.ok(form);
+  assert.ok(form.includes('method="post"'));
+  assert.ok(form.includes('Enable JavaScript to send an enquiry'));
+  const controls = [...form.matchAll(/<(input|select|textarea|button)\b[^>]*>/g)].map(m => m[0]);
+  assert.equal(controls.length, 5);
+  for (const control of controls) assert.match(control, /\bdisabled(?:=""|\s|>)/);
+  assert.ok(body.includes('href="mailto:offical.csdevstudio@gmail.com"'));
+  assert.ok(body.includes('href="https://wa.me/'));
+  assert.ok(!body.includes('id="analytics-privacy"'));
+  assert.ok(!body.includes('googletagmanager.com'));
 });
