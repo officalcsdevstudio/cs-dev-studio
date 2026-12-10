@@ -286,7 +286,8 @@ test('Robot environment is local and retains the original HDR bytes', async () =
     assert.equal(createHash('sha256').update(readFileSync(dir + '/' + asset)).digest('hex'), expected);
   }
   const source = readFileSync('src/components/RobotHero.jsx', 'utf8');
-  assert.ok(source.includes("environment={{ files: '/" + asset + "' }}"));
+  assert.ok(source.includes("environment={{ files: '/robot-environment-72a5852e.hdr' }}"));
+  assert.ok(!source.includes("environment={{ files: '/" + asset + "' }}"));
   assert.ok(!source.includes('environment="city"'));
 });
 
@@ -303,6 +304,7 @@ test('Versioned Robot assets preserve bytes and protect legacy and missing URLs'
   const assets = {
     'robot-model-99b2e9fe.glb': '99b2e9fe9331fd6661ea79d6fc6e6a07f5aa509455520feaf59483d3f5070c17',
     'robot-environment-7afe4c2f.hdr': '7afe4c2f9700ee78c7477c53fa355463d7dda1fdede401432d6b5f9ff0a95696',
+    'robot-environment-72a5852e.hdr': '72a5852eaba75af29db56c9fdfea34e450d9e3ff1dddda43c927d3aab5994fe0',
   };
   const matcher = new RegExp(src);
   for (const dir of ['public', 'dist']) {

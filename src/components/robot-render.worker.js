@@ -25,11 +25,13 @@ async function init(p){
     const e={...p,target:canvas,currentTarget:canvas,preventDefault(){},stopPropagation(){},stopImmediatePropagation(){},composedPath(){return[canvas,doc]}};
     for(const fn of [...(listeners.get(p.type)||[])]) fn.call(canvas,e);
   };
+  self.postMessage({type:'startup',phase:'imports'});
   const [React,Fiber,THREE,Scene]=await Promise.all([import('react'),import('@react-three/fiber'),import('three'),import('./RobotHero.jsx')]);
   Fiber.extend(THREE);
   root=Fiber.createRoot(canvas);
   await root.configure({size,dpr,shadows:!desktop,frameloop:!desktop&&hidden?"never":"always",camera:{fov:45},events:Fiber.events,onCreated:state=>state.events.connect(canvas)});
   renderScene=()=>{store=root.render(React.createElement(Scene.RobotScene,{desktop,reducedMotion}));};
+  self.postMessage({type:'startup',phase:'assets'});
   renderScene();
   const syncVisibility=()=>{if(!desktop&&store){const state=store.getState(), next=hidden?'never':'always';if(state.frameloop!==next){state.setFrameloop(next);if(!hidden)state.invalidate();}}};
   syncVisibility();
