@@ -277,3 +277,15 @@ test('Immutable caching is restricted to build-generated hashed JS and CSS', asy
     assert.ok(!asset.test(url), url);
   }
 });
+
+test('Robot environment is local and retains the original HDR bytes', async () => {
+  const { createHash } = await import('node:crypto');
+  const asset = 'robot-environment-7afe4c2f.hdr';
+  const expected = '7afe4c2f9700ee78c7477c53fa355463d7dda1fdede401432d6b5f9ff0a95696';
+  for (const dir of ['public', 'dist']) {
+    assert.equal(createHash('sha256').update(readFileSync(dir + '/' + asset)).digest('hex'), expected);
+  }
+  const source = readFileSync('src/components/RobotHero.jsx', 'utf8');
+  assert.ok(source.includes("environment={{ files: '/" + asset + "' }}"));
+  assert.ok(!source.includes('environment="city"'));
+});
