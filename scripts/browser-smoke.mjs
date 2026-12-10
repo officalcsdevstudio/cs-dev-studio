@@ -392,6 +392,16 @@ try {
   }, 'Portfolio contact CTA to homepage form');
   assert.equal(contactNavigation.hasForm, true, 'contact link must reveal the actual form');
 
+  // The prerendered form is intentionally disabled until its handlers mount.
+  // Validate the interactive form, not the read-only initial HTML.
+  await until(async () => {
+    const ready = await send('Runtime.evaluate', {
+      expression: "!!document.querySelector('#contact form button[type=submit]:enabled') && !!document.querySelector('#contact-email:enabled')",
+      returnByValue: true,
+    });
+    return ready.result.value;
+  }, 'contact form hydration');
+
   // A required name/email/message and a valid email must be present before submit.
   const validity = await send('Runtime.evaluate', {
     expression: `(() => {
