@@ -5,6 +5,18 @@ import { build } from 'vite';
 import react from '@vitejs/plugin-react';
 
 const root = process.cwd();
+const manifestFile = join(root, 'dist', '.vite', 'manifest.json');
+const manifest = JSON.parse(await readFile(manifestFile, 'utf8'));
+const routeModules = {
+  '/': 'Home',
+  '/services': 'AllServices',
+  '/portfolio': 'AllProjects',
+  '/privacy': 'PrivacyPolicy',
+  '/terms': 'TermsOfService',
+  '/services/flutter-app-development': 'FlutterService',
+  '/services/android-app-development': 'AndroidService',
+  '/services/web-development': 'WebService',
+};
 const temp = await mkdtemp(join(root, '.prerender-'));
 try {
   // A separate SSR build generates HTML only. Never ship the server bundle.
@@ -44,6 +56,12 @@ try {
       }
       html = html.replace(tag, () => '<style data-home-css>' + css + '</style>');
     }
+    // Preload only the requested route; expensive features stay on demand.
+    const entry = manifest['src/pages/' + routeModules[path] + '.jsx'];
+    if (!entry?.isDynamicEntry || !/^assets\/[\w.-]+\.js$/.test(entry.file)) {
+      throw new Error('Missing client route entry: ' + path);
+    }
+    html = html.replace('</head>', () => '  <link rel="modulepreload" crossorigin href="/' + entry.file + '">\n  </head>');
     const marker = '<div id="root"></div>';
     if (html.split(marker).length !== 2) throw new Error('Missing or duplicate HTML root: ' + path);
     const content = renderPage(path);
@@ -51,6 +69,7 @@ try {
     await writeFile(file, html.replace(marker, () => '<div id="root" data-prerendered="page">' + content + '</div>'));
     console.log('Prerendered ' + path + ' (' + Buffer.byteLength(content) + ' bytes)');
   }
+  await rm(manifestFile);
 } finally {
   await rm(temp, { recursive: true, force: true });
 }
