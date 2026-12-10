@@ -191,3 +191,14 @@ test('Homepage contains original sections and safe, disabled form before hydrati
   assert.ok(!body.includes('id="analytics-privacy"'));
   assert.ok(!body.includes('googletagmanager.com'));
 });
+
+
+test('Services and Portfolio start visible without the SPA entrance animation', () => {
+  for (const path of ['services','portfolio']) {
+    const html = readFileSync('dist/' + path + '/index.html', 'utf8');
+    const main = html.match(/<main\b[^>]*>/)?.[0];
+    assert.ok(main);
+    assert.ok(!main.includes('page-entry'));
+    assert.ok(!main.includes('opacity:0'));
+  }
+});
