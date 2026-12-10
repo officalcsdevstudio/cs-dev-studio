@@ -68,8 +68,14 @@ try {
 
   let idCounter = 0;
   const pending = new Map();
+  const attachedWorkers = new Map();
   socket.onmessage = (event) => {
     const message = JSON.parse(event.data);
+    if (message.method === 'Target.attachedToTarget' && message.params.targetInfo.type === 'worker') {
+      attachedWorkers.set(message.params.sessionId, message.params.targetInfo);
+    } else if (message.method === 'Target.detachedFromTarget') {
+      attachedWorkers.delete(message.params.sessionId);
+    }
     if (!message.id) return;
     const item = pending.get(message.id);
     if (!item) return;
@@ -284,6 +290,11 @@ try {
       if (item.name === 'mobile-home') {
         const evaluate = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true })).result.value;
         await until(() => evaluate('!!document.querySelector("canvas[data-robot-model-ready=true][data-robot-animation-running=true][data-robot-render-paused=false]")'), 'mobile robot animation running', 30000);
+        const workerSupport = await evaluate('typeof Worker === "function" && !!HTMLCanvasElement.prototype.transferControlToOffscreen');
+        if (workerSupport) {
+          assert.equal(await evaluate('document.querySelector("canvas")?.dataset.robotWorkerMode'), 'mobile',
+            'mobile must actually render in the Worker on supported Chrome');
+        }
         await evaluate('window.__robotCanvas = document.querySelector("[data-robot-viewport] canvas"); true');
         await evaluate('window.scrollTo(0, document.body.scrollHeight); true');
         await until(() => evaluate('window.__robotCanvas?.dataset.robotRenderPaused === "true" && window.__robotCanvas.getBoundingClientRect().bottom < 0'), 'mobile robot offscreen pause', 10000);
@@ -441,6 +452,43 @@ try {
   assert.equal(validity.result.value.emptyBlocked, true, 'empty form must be invalid');
   assert.equal(validity.result.value.invalidEmailBlocked, true, 'invalid email must be blocked');
   console.log('PASS portfolio-to-contact navigation and contact form browser validation');
+
+  // Keep this shorter lifecycle regression in CI; extended lab tests run 20 cycles.
+  const evaluate = async (expression) => {
+    const response = await send('Runtime.evaluate', { expression, returnByValue: true });
+    if (response.exceptionDetails) throw new Error(response.exceptionDetails.text);
+    return response.result.value;
+  };
+  if (await evaluate('typeof Worker === "function" && !!HTMLCanvasElement.prototype.transferControlToOffscreen')) {
+    await send('Page.navigate', { url: origin + '/services/' });
+    await until(() => evaluate('location.pathname === "/services/" && !!document.querySelector("nav[data-interactive=true]")'), 'memory test initial Services');
+    await send('HeapProfiler.enable');
+    await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true, filter: [{ type: 'worker' }, { exclude: true }] });
+    const workerCount = () => attachedWorkers.size;
+    let first;
+    for (let i = 1; i <= 4; i++) {
+      await evaluate('document.querySelector(\'nav a[href="/"]\').click(); true');
+      await until(() => evaluate('location.pathname === "/" && !!document.querySelector("[data-robot-viewport]")'), 'memory test Home');
+      await evaluate('document.querySelector("[data-robot-viewport]").scrollIntoView({block:"center"}); window.dispatchEvent(new Event("scroll")); window.dispatchEvent(new Event("pointerdown")); true');
+      await until(() => evaluate('!!document.querySelector("canvas[data-robot-worker-mode=mobile][data-robot-model-ready=true][data-robot-animation-running=true]")'), 'memory test Worker animation', 30000);
+      await until(async () => workerCount() === 1, 'active Robot Worker');
+      await evaluate('document.querySelector(\'nav a[href="/services"]\').click(); true');
+      await until(() => evaluate('location.pathname === "/services" && !document.querySelector("canvas")'), 'memory test route cleanup');
+      await until(async () => workerCount() === 0, 'Robot Worker terminated');
+      await sleep(1500);
+      await send('Runtime.discardConsoleEntries');
+      await send('HeapProfiler.collectGarbage');
+      await sleep(150);
+      await send('HeapProfiler.collectGarbage');
+      const counters = await send('Memory.getDOMCounters');
+      if (!first) first = counters;
+      assert.ok(counters.nodes <= first.nodes + 30, 'Robot lifecycle retained too many DOM nodes: ' + JSON.stringify({ first, counters }));
+      assert.ok(counters.jsEventListeners <= first.jsEventListeners + 5, 'Robot lifecycle retained too many listeners: ' + JSON.stringify({ first, counters }));
+      console.log('PASS mobile Worker navigation cycle ' + i + ': ' + JSON.stringify(counters));
+    }
+    await send('HeapProfiler.disable');
+    await send('Target.setAutoAttach', { autoAttach: false, waitForDebuggerOnStart: false, flatten: true });
+  }
 
   console.log('Browser smoke tests passed: ' + cases.length + ' desktop/mobile route scenarios.');
 } finally {
