@@ -143,15 +143,6 @@ try {
     const navigation = await send('Page.navigate', { url: origin + item.path });
     assert.ok(!navigation.errorText, item.name + ' navigation failed: ' + navigation.errorText);
 
-    const state = await until(async () => {
-      const value = await readState();
-      return value && item.heading.test(value.h1) ? value : false;
-    }, item.name + ' content render');
-
-    assert.equal(state.title, item.title, item.name + ': incorrect SEO title');
-    assert.equal(state.url, item.path, item.name + ': incorrect route');
-    assert.ok(state.pageWidth <= state.viewport + 2, item.name + ': horizontal page overflow ' + state.pageWidth + ' > ' + state.viewport);
-
     // Static content can arrive before React event handlers. Wait for real
     // interactive readiness rather than treating the H1 as hydration proof.
     await until(async () => {
@@ -161,6 +152,17 @@ try {
       });
       return ready.result.value;
     }, item.name + ' navigation hydration');
+
+    // Read the complete DOM after hydration instead of retaining an early
+    // streaming-HTML snapshot that may contain H1 but not the contact form.
+    const state = await until(async () => {
+      const value = await readState();
+      return value && value.url === item.path && item.heading.test(value.h1) ? value : false;
+    }, item.name + ' hydrated content render');
+
+    assert.equal(state.title, item.title, item.name + ': incorrect SEO title');
+    assert.equal(state.url, item.path, item.name + ': incorrect route');
+    assert.ok(state.pageWidth <= state.viewport + 2, item.name + ': horizontal page overflow ' + state.pageWidth + ' > ' + state.viewport);
 
     // Mobile navigation is only mounted when the menu is opened.
     if (item.width <= 500) {

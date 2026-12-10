@@ -202,3 +202,21 @@ test('Services and Portfolio start visible without the SPA entrance animation', 
     assert.ok(!main.includes('opacity:0'));
   }
 });
+
+
+test('Homepage embeds the exact compiled stylesheet; other routes retain shared CSS', () => {
+  const home = readFileSync('dist/index.html', 'utf8');
+  const inline = home.match(/<style data-home-css>([\s\S]*?)<\/style>/)?.[1];
+  assert.ok(inline);
+  assert.ok(Buffer.byteLength(inline) <= 32 * 1024);
+  assert.ok(!/<link\b[^>]*rel="stylesheet"/.test(home));
+  for (const path of ['services','portfolio','privacy','terms','services/flutter-app-development','services/android-app-development','services/web-development']) {
+    const html = readFileSync('dist/' + path + '/index.html', 'utf8');
+    const tag = html.match(/<link\b[^>]*rel="stylesheet"[^>]*>/)?.[0];
+    assert.ok(tag);
+    const href = tag.match(/href="(\/assets\/[^"]+\.css)"/)?.[1];
+    assert.ok(href);
+    assert.equal(inline, readFileSync('dist' + href, 'utf8'));
+    assert.ok(!html.includes('data-home-css'));
+  }
+});
