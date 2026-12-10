@@ -247,3 +247,25 @@ test('Each public page preloads only its own route chunk', () => {
     }
   }
 });
+
+
+test('Immutable caching is restricted to build-generated hashed JS and CSS', async () => {
+  const { readdirSync, existsSync } = await import('node:fs');
+  const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  assert.deepEqual(config.headers, [{
+    source: '/assets/:name([A-Za-z0-9_.-]+)-:hash([A-Za-z0-9_-]{8}).:ext(js|css)',
+    headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+  }]);
+  const asset = /^\/assets\/[A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8}\.(js|css)$/;
+  assert.ok(!existsSync('public/assets'), 'Reserve /assets for Vite-generated files');
+  const built = readdirSync('dist/assets', { withFileTypes: true });
+  assert.ok(built.length > 0);
+  for (const entry of built) {
+    if (/\.(js|css)$/.test(entry.name)) {
+      assert.ok(entry.isFile() && asset.test('/assets/' + entry.name), entry.name);
+    }
+  }
+  for (const url of ['/', '/services', '/portfolio', '/robots.txt', '/sitemap.xml', '/robot.glb', '/favicon.svg', '/projects/dairy-seva/billing.webp', '/assets/main.js', '/assets/plain.css', '/assets/main-123.js', '/assets/main-12345678.html']) {
+    assert.ok(!asset.test(url), url);
+  }
+});
