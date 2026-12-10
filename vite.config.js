@@ -5,9 +5,22 @@ import { fileURLToPath } from 'node:url'
 // Build a separate HTML shell for each public route so the initial response
 // contains its own title, description and canonical URL (before JavaScript).
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    // Shared CSS belongs to HTML rather than lazy JS dependencies.
+    {
+      name: 'shared-html-styles',
+      transformIndexHtml: {
+        order: 'pre',
+        handler: () => [{ tag: 'link', attrs: { rel: 'stylesheet', href: '/src/index.css' }, injectTo: 'head' }],
+      },
+    },
+  ],
   worker: { format: 'es' },
   build: {
+    manifest: true,
+    // There is one shared stylesheet; do not attach it to lazy JS chunks.
+    cssCodeSplit: false,
     rollupOptions: {
       input: {
         home: fileURLToPath(new URL('./index.html', import.meta.url)),
