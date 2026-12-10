@@ -1,5 +1,6 @@
-// All non-home public routes use build-time prerendering.
+// All eight public routes use build-time prerendering.
 export const pageLoaders = {
+  '/': () => import('./pages/Home.jsx'),
   '/services': () => import('./pages/AllServices.jsx'),
   '/portfolio': () => import('./pages/AllProjects.jsx'),
   '/privacy': () => import('./pages/PrivacyPolicy.jsx'),
