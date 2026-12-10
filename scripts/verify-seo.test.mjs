@@ -247,3 +247,33 @@ test('Each public page preloads only its own route chunk', () => {
     }
   }
 });
+
+
+test('Immutable caching is restricted to build-generated hashed JS and CSS', async () => {
+  const { readdirSync, existsSync } = await import('node:fs');
+  const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  const src = '^/assets/[A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8}\\.(js|css)$';
+  assert.deepEqual(config.routes[0], {
+    src, headers: { 'Cache-Control': 'public, max-age=31536000, immutable' }, continue: true,
+  });
+  assert.deepEqual(config.routes[1], { handle: 'filesystem' });
+  assert.deepEqual(config.routes.at(-1), { src, status: 404, headers: { 'Cache-Control': 'no-store' } });
+  assert.equal(config.routes.length, 17);
+  for (const route of ['services', 'portfolio', 'privacy', 'terms', 'services/flutter-app-development', 'services/android-app-development', 'services/web-development']) {
+    for (const suffix of ['', '/']) {
+      assert.ok(config.routes.some(r => r.src === '^/' + route + suffix + '$' && r.dest === '/' + route + '/index.html'));
+    }
+  }
+  const asset = /^\/assets\/[A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8}\.(js|css)$/;
+  assert.ok(!existsSync('public/assets'), 'Reserve /assets for Vite-generated files');
+  const built = readdirSync('dist/assets', { withFileTypes: true });
+  assert.ok(built.length > 0);
+  for (const entry of built) {
+    if (/\.(js|css)$/.test(entry.name)) {
+      assert.ok(entry.isFile() && asset.test('/assets/' + entry.name), entry.name);
+    }
+  }
+  for (const url of ['/', '/services', '/portfolio', '/robots.txt', '/sitemap.xml', '/robot.glb', '/favicon.svg', '/projects/dairy-seva/billing.webp', '/assets/main.js', '/assets/plain.css', '/assets/main-123.js', '/assets/main-12345678.html']) {
+    assert.ok(!asset.test(url), url);
+  }
+});
