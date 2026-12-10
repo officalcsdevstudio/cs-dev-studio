@@ -152,6 +152,16 @@ try {
     assert.equal(state.url, item.path, item.name + ': incorrect route');
     assert.ok(state.pageWidth <= state.viewport + 2, item.name + ': horizontal page overflow ' + state.pageWidth + ' > ' + state.viewport);
 
+    // Static content can arrive before React event handlers. Wait for real
+    // interactive readiness rather than treating the H1 as hydration proof.
+    await until(async () => {
+      const ready = await send('Runtime.evaluate', {
+        expression: "document.querySelector('nav[aria-label=\\\"Primary navigation\\\"]')?.dataset.interactive === 'true'",
+        returnByValue: true,
+      });
+      return ready.result.value;
+    }, item.name + ' navigation hydration');
+
     // Mobile navigation is only mounted when the menu is opened.
     if (item.width <= 500) {
       await send('Runtime.evaluate', {
@@ -381,6 +391,16 @@ try {
     return state.path === '/' && state.hash === '#contact' && state.hasForm ? state : false;
   }, 'Portfolio contact CTA to homepage form');
   assert.equal(contactNavigation.hasForm, true, 'contact link must reveal the actual form');
+
+  // The prerendered form is intentionally disabled until its handlers mount.
+  // Validate the interactive form, not the read-only initial HTML.
+  await until(async () => {
+    const ready = await send('Runtime.evaluate', {
+      expression: "!!document.querySelector('#contact form button[type=submit]:enabled') && !!document.querySelector('#contact-email:enabled')",
+      returnByValue: true,
+    });
+    return ready.result.value;
+  }, 'contact form hydration');
 
   // A required name/email/message and a valid email must be present before submit.
   const validity = await send('Runtime.evaluate', {

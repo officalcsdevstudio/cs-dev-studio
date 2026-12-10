@@ -10,12 +10,15 @@ function RobotViewport() {
   const [shouldLoad, setShouldLoad] = useState(false);
   // Avoid starting expensive WebGL work during the initial mobile paint.
   // On mobile, the robot activates when the visitor scrolls, taps or uses keys.
-  const [mobileReady, setMobileReady] = useState(() =>
-    !window.matchMedia('(max-width: 767px)').matches
-  );
+  // The server and first client render share the same lightweight placeholder.
+  const [mobileReady, setMobileReady] = useState(false);
 
   useEffect(() => {
     if (mobileReady) return undefined;
+    if (!window.matchMedia('(max-width: 767px)').matches) {
+      setMobileReady(true);
+      return undefined;
+    }
     const activate = () => setMobileReady(true);
     window.addEventListener('scroll', activate, { passive: true });
     window.addEventListener('pointerdown', activate, { passive: true });
@@ -72,6 +75,9 @@ function RobotViewport() {
 
 // --- CONTACT SECTION COMPONENT ---
 const ContactSection = () => {
+  // Never permit a native form submission before React handlers are attached.
+  const [formReady, setFormReady] = useState(false);
+  useEffect(() => { setFormReady(true); }, []);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -90,7 +96,7 @@ const ContactSection = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (isSending) return;
+    if (!formReady || isSending) return;
 
     const name = formData.name.trim();
     const email = formData.email.trim();
@@ -200,7 +206,8 @@ const ContactSection = () => {
 
         {/* Right Side: Active Form Layout */}
         <div className="w-full md:w-7/12">
-          <form className="space-y-5" onSubmit={handleSubmit}>
+          <form className="space-y-5" method="post" onSubmit={handleSubmit}>
+            {!formReady && <p role="status" className="text-sm text-gray-300">Enable JavaScript to send an enquiry using this form, or use the email or WhatsApp link.</p>}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-2">
                 <label htmlFor="contact-name" className="text-sm font-medium text-gray-400">Your Name *</label>
@@ -212,6 +219,7 @@ const ContactSection = () => {
                   maxLength={120}
                   value={formData.name}
                   onChange={handleChange}
+                  disabled={!formReady}
                   placeholder="John Doe" 
                   className="w-full bg-slate-900/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all placeholder-gray-600" 
                   required
@@ -227,6 +235,7 @@ const ContactSection = () => {
                   maxLength={254}
                   value={formData.email}
                   onChange={handleChange}
+                  disabled={!formReady}
                   placeholder="john@example.com" 
                   className="w-full bg-slate-900/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all placeholder-gray-600" 
                   required
@@ -241,6 +250,7 @@ const ContactSection = () => {
                 name="service"
                 value={formData.service}
                 onChange={handleChange}
+                  disabled={!formReady}
                 className="w-full bg-slate-900/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all appearance-none"
               >
                 <option value="" className="bg-slate-900">Select a service...</option>
@@ -259,6 +269,7 @@ const ContactSection = () => {
                 maxLength={4000}
                 value={formData.message}
                 onChange={handleChange}
+                  disabled={!formReady}
                 rows="4" 
                 placeholder="Tell us about your project..." 
                 className="w-full bg-slate-900/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all placeholder-gray-600 resize-none"
@@ -278,7 +289,7 @@ const ContactSection = () => {
 
             <button 
               type="submit" 
-              disabled={isSending}
+              disabled={!formReady || isSending}
               aria-busy={isSending}
               className={`w-full bg-cyan-500 hover:bg-cyan-400 disabled:bg-cyan-800 text-slate-900 px-8 py-3.5 rounded-xl font-bold transition-all shadow-[0_0_20px_rgba(6,182,212,0.3)] mt-2 flex justify-center items-center gap-2`}
             >

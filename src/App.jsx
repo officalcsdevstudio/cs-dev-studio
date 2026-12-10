@@ -3,7 +3,6 @@ import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import SiteShell from './components/SiteShell';
 import { pageLoaders } from './serviceRoutes';
 
-const Home = lazy(() => import('./pages/Home'));
 const lazyPages = Object.entries(pageLoaders).map(([path, load]) => [path, lazy(load)]);
 
 const NotFound = () => (
@@ -19,7 +18,6 @@ export default function App({ initialPath, InitialPage } = {}) {
     <Router>
       <SiteShell prerendered={Boolean(InitialPage)}>
         <Routes>
-          <Route path="/" element={<Home />} />
           {lazyPages.map(([path, LazyPage]) => {
             const isInitial = initialPath === path && Boolean(InitialPage);
             const Page = isInitial ? InitialPage : LazyPage;

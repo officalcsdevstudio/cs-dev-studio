@@ -5,6 +5,8 @@ const AIChatbot = lazy(() => import('./AIChatbot'));
 
 export default function Navbar() {
   const location = useLocation();
+  const [interactive, setInteractive] = useState(false);
+  useEffect(() => { setInteractive(true); }, []);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const desktopHelpRef = useRef(null);
@@ -64,7 +66,7 @@ export default function Navbar() {
 
   return (
     <>
-      <nav aria-label="Primary navigation" className="flex justify-between items-center w-full px-6 md:px-12 lg:px-20 xl:px-32 py-6 relative z-50">
+      <nav data-interactive={interactive ? "true" : "false"} aria-label="Primary navigation" className="flex justify-between items-center w-full px-6 md:px-12 lg:px-20 xl:px-32 py-6 relative z-50">
         <Link to="/" onClick={handleHomeClick} className="text-xl sm:text-2xl font-bold tracking-wider text-white z-50">
           <span className="text-cyan-400">CS</span> Dev Studio
         </Link>
@@ -77,13 +79,14 @@ export default function Navbar() {
           ))}
         </div>
 
-        <button type="button" ref={desktopHelpRef} aria-haspopup="dialog" aria-expanded={isChatOpen} onClick={openHelp} className="hidden md:flex items-center gap-2 bg-cyan-500 hover:bg-cyan-400 text-slate-900 px-5 py-2.5 rounded-full font-bold transition-all">
+        <button type="button" disabled={!interactive} ref={desktopHelpRef} aria-haspopup="dialog" aria-expanded={isChatOpen} onClick={openHelp} className="hidden md:flex items-center gap-2 bg-cyan-500 hover:bg-cyan-400 text-slate-900 px-5 py-2.5 rounded-full font-bold transition-all">
           <span aria-hidden="true">✦</span> Quick Help
         </button>
 
         <button
           type="button"
           ref={mobileMenuRef}
+          disabled={!interactive}
           aria-controls="mobile-primary-nav"
           aria-expanded={isMobileMenuOpen}
           aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
