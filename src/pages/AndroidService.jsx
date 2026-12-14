@@ -29,7 +29,7 @@ export default function AndroidService() {
         <h1 className="text-4xl md:text-6xl font-extrabold leading-tight mb-6">Custom Android App Development <span className="text-cyan-300">Services in India</span></h1>
         <p className="text-gray-300 text-lg leading-relaxed mb-7">CS Dev Studio plans and develops native Android applications for business workflows and customer experiences. We help define device requirements, screen flows, data handling and integrations before implementation using Kotlin, Java and Android development tools.</p>
         <div className="flex flex-wrap gap-4">
-          <Link to="/#contact" className="inline-flex bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-full px-7 py-3 font-bold">Discuss Your Android App</Link>
+          <Link to="/#contact" state={{ enquiryService: 'Android App Development' }} className="inline-flex bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-full px-7 py-3 font-bold">Discuss Your Android App</Link>
           <Link to="/portfolio" className="inline-flex items-center border border-white/20 hover:border-cyan-300 rounded-full px-7 py-3 text-white font-semibold">View Project Work</Link>
         </div>
       </header>
@@ -77,7 +77,7 @@ export default function AndroidService() {
       <section className="max-w-4xl">
         <h2 className="text-3xl font-bold mb-4">Tell us about your app idea</h2>
         <p className="text-gray-300 mb-6">Share your target users, required features and any existing software. We can discuss the next steps before committing to a development scope.</p>
-        <Link to="/#contact" className="inline-flex bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-full px-7 py-3 font-bold">Contact CS Dev Studio</Link>
+        <Link to="/#contact" state={{ enquiryService: 'Android App Development' }} className="inline-flex bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-full px-7 py-3 font-bold">Contact CS Dev Studio</Link>
       </section>
     </main>
   );

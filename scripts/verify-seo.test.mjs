@@ -204,7 +204,15 @@ test('Homepage contains original sections and safe, disabled form before hydrati
   assert.ok(form.includes('method="post"'));
   assert.ok(form.includes('Enable JavaScript to send an enquiry'));
   const controls = [...form.matchAll(/<(input|select|textarea|button)\b[^>]*>/g)].map(m => m[0]);
-  assert.equal(controls.length, 5);
+  assert.equal(controls.length, 7);
+  for (const id of ['contact-country-code', 'contact-phone']) {
+    const input = controls.find(control => control.includes('id="' + id + '"'));
+    assert.ok(input, 'Missing phone control: ' + id);
+    assert.match(input, /\btype="tel"/);
+    assert.doesNotMatch(input, /\brequired(?:=""|\s|>)/);
+  }
+  assert.ok(form.includes('value="Flutter App Development"'));
+  assert.ok(form.includes('id="contact-form"'));
   for (const control of controls) assert.match(control, /\bdisabled(?:=""|\s|>)/);
   assert.ok(body.includes('href="mailto:offical.csdevstudio@gmail.com"'));
   assert.ok(body.includes('href="https://wa.me/'));
