@@ -1,6 +1,6 @@
 import { recordLead, recordContactClick } from '../lib/analytics';
 import { useState, Suspense, useEffect, useRef, lazy } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 // The WebGL stack and large robot model are loaded only when visible.
 const RobotHero = lazy(() => import('../components/RobotWorkerHero'));
@@ -75,15 +75,25 @@ function RobotViewport() {
 
 // --- CONTACT SECTION COMPONENT ---
 const ContactSection = () => {
+  const location = useLocation();
   // Never permit a native form submission before React handlers are attached.
   const [formReady, setFormReady] = useState(false);
   useEffect(() => { setFormReady(true); }, []);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    countryCode: '+91',
+    phone: '',
     service: '',
     message: ''
   });
+
+  useEffect(() => {
+    const selected = location.state?.enquiryService;
+    if (location.hash === '#contact' && ['Android App Development', 'Flutter App Development', 'Web Development'].includes(selected)) {
+      setFormData((current) => ({ ...current, service: selected }));
+    }
+  }, [location.key, location.hash, location.state]);
 
   const [isSending, setIsSending] = useState(false);
   const [statusMessage, setStatusMessage] = useState({ type: '', text: '' });
@@ -101,6 +111,9 @@ const ContactSection = () => {
     const name = formData.name.trim();
     const email = formData.email.trim();
     const message = formData.message.trim();
+    const rawPhone = formData.phone.trim();
+    const countryCode = formData.countryCode.trim();
+    const phoneDigits = rawPhone.replace(/[^0-9]/g, '');
 
     if (!name || !email || !message) {
       setStatusMessage({ type: 'error', text: 'Please fill in all required fields.' });
@@ -109,6 +122,11 @@ const ContactSection = () => {
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setStatusMessage({ type: 'error', text: 'Please enter a valid email address.' });
+      return;
+    }
+
+    if (rawPhone && (!/^\+[1-9]\d{0,2}$/.test(countryCode) || !/^[0-9 ()-]+$/.test(rawPhone) || phoneDigits.length < 5 || countryCode.length - 1 + phoneDigits.length < 7 || countryCode.length - 1 + phoneDigits.length > 15)) {
+      setStatusMessage({ type: 'error', text: 'Please enter a country calling code and a valid-format phone number, or leave the phone number blank.' });
       return;
     }
 
@@ -123,7 +141,8 @@ const ContactSection = () => {
       from_name: name,
       from_email: email,
       selected_service: formData.service || 'General Inquiry',
-      message
+      // Use the existing message variable so the current EmailJS template can include the optional number.
+      message: rawPhone ? 'Mobile number: ' + countryCode + phoneDigits + '\n\n' + message : message
     };
 
     try {
@@ -136,7 +155,7 @@ const ContactSection = () => {
         type: 'success',
         text: 'Thank you! Your message was submitted. We will get back to you soon.'
       });
-      setFormData({ name: '', email: '', service: '', message: '' });
+      setFormData({ name: '', email: '', countryCode: '+91', phone: '', service: '', message: '' });
     } catch (error) {
       // Preserve the provider error for diagnosis; do not log the visitor's message.
       const errorCode = Number.isInteger(error?.status) ? error.status : null;
@@ -206,7 +225,7 @@ const ContactSection = () => {
 
         {/* Right Side: Active Form Layout */}
         <div className="w-full md:w-7/12">
-          <form className="space-y-5" method="post" onSubmit={handleSubmit}>
+          <form id="contact-form" className="space-y-5 scroll-mt-6" method="post" onSubmit={handleSubmit}>
             {!formReady && <p role="status" className="text-sm text-gray-300">Enable JavaScript to send an enquiry using this form, or use the email or WhatsApp link.</p>}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-2">
@@ -243,6 +262,21 @@ const ContactSection = () => {
               </div>
             </div>
             
+            <fieldset className="space-y-2 min-w-0">
+              <legend className="text-sm font-medium text-gray-400">Mobile Number (optional)</legend>
+              <div className="flex gap-2">
+                <div className="w-24 shrink-0 space-y-1">
+                  <label htmlFor="contact-country-code" className="text-xs text-gray-400">Country code</label>
+                  <input id="contact-country-code" name="countryCode" type="tel" inputMode="tel" autoComplete="tel-country-code" maxLength={4} value={formData.countryCode} onChange={handleChange} disabled={!formReady} placeholder="+91" className="w-full bg-slate-900/50 border border-white/10 rounded-xl px-3 py-3 text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400" />
+                </div>
+                <div className="flex-1 min-w-0 space-y-1">
+                  <label htmlFor="contact-phone" className="text-xs text-gray-400">Phone number</label>
+                  <input id="contact-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={24} value={formData.phone} onChange={handleChange} disabled={!formReady} placeholder="98765 43210" aria-describedby="contact-phone-help" className="w-full bg-slate-900/50 border border-white/10 rounded-xl px-3 py-3 text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all placeholder-gray-600" />
+                </div>
+              </div>
+              <p id="contact-phone-help" className="text-xs text-gray-400">Include the country calling code if you would like us to contact you by phone.</p>
+            </fieldset>
+
             <div className="space-y-2">
               <label htmlFor="contact-service" className="text-sm font-medium text-gray-400">What are you looking for?</label>
               <select 
@@ -255,6 +289,7 @@ const ContactSection = () => {
               >
                 <option value="" className="bg-slate-900">Select a service...</option>
                 <option value="Android App Development" className="bg-slate-900">Android App Development</option>
+                <option value="Flutter App Development" className="bg-slate-900">Flutter App Development</option>
                 <option value="Web Development" className="bg-slate-900">Web Development</option>
                 <option value="3D Assets / UI Design" className="bg-slate-900">3D Assets / UI Design</option>
                 <option value="Other Inquiry" className="bg-slate-900">Other</option>
@@ -277,7 +312,7 @@ const ContactSection = () => {
               ></textarea>
             </div>
 
-            <p className="text-sm text-gray-300 leading-relaxed">We use the information you submit to respond to your enquiry through EmailJS and our business email. Please do not include sensitive information, proprietary source code, APKs, firmware, schematics or trade secrets before an NDA or confidentiality arrangement and secure transfer method are agreed. See our <Link to="/privacy" className="text-cyan-300 underline underline-offset-4">Privacy Policy</Link>.</p>
+            <p className="text-sm text-gray-300 leading-relaxed">We use the information you submit, including your optional mobile number, to respond to your enquiry through EmailJS and our business email. Please do not include sensitive information, proprietary source code, APKs, firmware, schematics or trade secrets before an NDA or confidentiality arrangement and secure transfer method are agreed. See our <Link to="/privacy" className="text-cyan-300 underline underline-offset-4">Privacy Policy</Link>.</p>
 
             {statusMessage.text && (
               <div role={statusMessage.type === 'error' ? 'alert' : 'status'} aria-live={statusMessage.type === 'error' ? 'assertive' : 'polite'} className={`p-4 rounded-xl text-sm font-semibold transition-all ${
