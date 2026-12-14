@@ -141,7 +141,9 @@ const ContactSection = () => {
       from_name: name,
       from_email: email,
       selected_service: formData.service || 'General Inquiry',
-      // Use the existing message variable so the current EmailJS template can include the optional number.
+      mobile_number: rawPhone ? countryCode + phoneDigits : '',
+      project_message: message,
+      // Retain the legacy message until the EmailJS template migration is verified.
       message: rawPhone ? 'Mobile number: ' + countryCode + phoneDigits + '\n\n' + message : message
     };
 
