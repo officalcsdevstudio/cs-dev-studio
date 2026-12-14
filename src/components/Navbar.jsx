@@ -20,7 +20,9 @@ export default function Navbar() {
 
   useEffect(() => {
     if (location.pathname !== '/' || !location.hash) return;
-    const id = decodeURIComponent(location.hash.slice(1));
+    const id = location.hash === '#contact' && location.state?.enquiryService && window.matchMedia('(max-width: 767px)').matches
+      ? 'contact-form'
+      : decodeURIComponent(location.hash.slice(1));
     const scrollToTarget = () => {
       const target = document.getElementById(id);
       if (!target) return false;
@@ -34,7 +36,7 @@ export default function Navbar() {
     });
     observer.observe(document.getElementById('root'), { childList: true, subtree: true });
     return () => observer.disconnect();
-  }, [location.pathname, location.hash]);
+  }, [location.pathname, location.hash, location.key, location.state]);
 
   const handleHomeClick = (event) => {
     setIsMobileMenuOpen(false);
