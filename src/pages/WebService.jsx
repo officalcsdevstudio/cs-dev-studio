@@ -29,7 +29,7 @@ export default function WebService() {
         <h1 className="text-4xl md:text-6xl font-extrabold leading-tight mb-6">Business Website Development <span className="text-cyan-300">Services in India</span></h1>
         <p className="text-gray-300 text-lg leading-relaxed mb-7">CS Dev Studio builds responsive business websites and web applications for customers in India. We help plan the content, navigation, customer enquiries and integrations around your business goals, using React and modern web development tools.</p>
         <div className="flex flex-wrap gap-4">
-          <Link to="/#contact" className="inline-flex bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-full px-7 py-3 font-bold">Discuss Your Website</Link>
+          <Link to="/#contact" state={{ enquiryService: 'Web Development' }} className="inline-flex bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-full px-7 py-3 font-bold">Discuss Your Website</Link>
           <Link to="/portfolio" className="inline-flex items-center border border-white/20 hover:border-cyan-300 rounded-full px-7 py-3 text-white font-semibold">View Project Work</Link>
         </div>
       </header>
@@ -73,7 +73,7 @@ export default function WebService() {
       <section className="max-w-4xl">
         <h2 className="text-3xl font-bold mb-4">Tell us about your website project</h2>
         <p className="text-gray-300 mb-6">Share your business goals, required pages, design preferences and any existing website. We can discuss a suitable development scope and deployment approach.</p>
-        <Link to="/#contact" className="inline-flex bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-full px-7 py-3 font-bold">Contact CS Dev Studio</Link>
+        <Link to="/#contact" state={{ enquiryService: 'Web Development' }} className="inline-flex bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-full px-7 py-3 font-bold">Contact CS Dev Studio</Link>
       </section>
     </main>
   );
