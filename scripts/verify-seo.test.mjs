@@ -90,8 +90,8 @@ for (const route of routes) {
     if (route.structuredType === 'WebSite') {
       assert.equal(page.url, route.canonical);
       assert.equal(page.name, 'CS Dev Studio');
-      assert.equal(org.alternateName, 'CSDevStudio');
-      assert.deepEqual(page.alternateName, ['CSDevStudio', 'csdevstudio.com']);
+      assert.deepEqual(org.alternateName, ['CSDevStudio', 'CS DevStudio', 'CS Dev']);
+      assert.deepEqual(page.alternateName, ['CSDevStudio', 'CS DevStudio', 'CS Dev', 'csdevstudio.com']);
       assert.equal(page.publisher?.['@id'], org['@id']);
       assert.equal(blocks.filter(block => block['@type'] === 'WebSite').length, 1);
     } else if (route.privacy) {
