@@ -430,34 +430,63 @@ try {
   }, 'Portfolio contact CTA to homepage form');
   assert.equal(contactNavigation.hasForm, true, 'contact link must reveal the actual form');
 
-  // The prerendered form is intentionally disabled until its handlers mount.
-  // Validate the interactive form, not the read-only initial HTML.
-  await until(async () => {
-    const ready = await send('Runtime.evaluate', {
-      expression: "!!document.querySelector('#contact form button[type=submit]:enabled') && !!document.querySelector('#contact-email:enabled')",
-      returnByValue: true,
-    });
-    return ready.result.value;
-  }, 'contact form hydration');
+  // Hydration enables the editable controls, not Send: the latter stays
+  // disabled until every required field passes React validation.
+  const contactEval = async (expression) => {
+    const response = await send('Runtime.evaluate', { expression, returnByValue: true });
+    if (response.exceptionDetails) throw new Error(response.exceptionDetails.text);
+    return response.result.value;
+  };
+  const requiredIds = ['contact-name', 'contact-email', 'contact-country-code', 'contact-phone', 'contact-service', 'contact-message'];
+  await until(() => contactEval(
+    JSON.stringify(requiredIds) + '.every(id => document.getElementById(id)?.matches(":enabled"))'
+  ), 'contact form hydration');
 
-  // A required name/email/message and a valid email must be present before submit.
-  const validity = await send('Runtime.evaluate', {
-    expression: `(() => {
-      const form = document.querySelector('#contact form');
-      const email = form.querySelector('input[type="email"]');
-      const requiredCount = form.querySelectorAll('[required]').length;
-      const emptyBlocked = !form.checkValidity();
-      email.value = 'not-an-email';
-      const invalidEmailBlocked = !email.checkValidity();
-      email.value = '';
-      return { requiredCount, emptyBlocked, invalidEmailBlocked };
-    })()`,
-    returnByValue: true,
-  });
-  assert.equal(validity.result.value.requiredCount, 3, 'name, email and message must be required');
-  assert.equal(validity.result.value.emptyBlocked, true, 'empty form must be invalid');
-  assert.equal(validity.result.value.invalidEmailBlocked, true, 'invalid email must be blocked');
-  console.log('PASS portfolio-to-contact navigation and contact form browser validation');
+  const initial = await contactEval('(() => { const form = document.querySelector("#contact form"); return { requiredIds: [...form.querySelectorAll("[required]")].map(el => el.id), invalid: !form.checkValidity(), sendDisabled: form.querySelector("button[type=submit]").disabled }; })()');
+  assert.deepEqual(initial.requiredIds, requiredIds, 'all five logical fields (six controls) must be required');
+  assert.equal(initial.invalid, true, 'empty form must be invalid');
+  assert.equal(initial.sendDisabled, true, 'empty hydrated form must keep Send disabled');
+
+  // Native setters and bubbling events update controlled React inputs. Never
+  // click Send or contact EmailJS; this regression test is entirely offline.
+  const setContactField = (id, value) => contactEval('(() => { const el = document.getElementById(' + JSON.stringify(id) + '); const value = ' + JSON.stringify(value) + '; const proto = Object.getPrototypeOf(el); Object.getOwnPropertyDescriptor(proto, "value").set.call(el, value); el.dispatchEvent(new Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true })); return true; })()');
+  const sendDisabled = () => contactEval('document.querySelector("#contact form button[type=submit]").disabled');
+  const invalidField = id => contactEval('document.getElementById(' + JSON.stringify(id) + ').getAttribute("aria-invalid") === "true"');
+  const validValues = {
+    'contact-name': 'QA Tester',
+    'contact-email': 'qa@example.com',
+    'contact-country-code': '+91',
+    'contact-phone': '9876543210',
+    'contact-service': 'Web Development',
+    'contact-message': 'Offline browser validation test'
+  };
+  for (const [id, value] of Object.entries(validValues)) {
+    await setContactField(id, value);
+  }
+  await until(async () => !(await sendDisabled()), 'valid contact form enables Send');
+  assert.equal(await contactEval('document.querySelector("#contact form").checkValidity()'), true, 'valid form passes native validation');
+
+  for (const [id, invalid] of [
+    ['contact-name', 'QA123'],
+    ['contact-email', 'not-an-email'],
+    ['contact-email', 'qa@gmail.con'],
+    ['contact-country-code', '91'],
+    ['contact-phone', '123'],
+    ['contact-service', ''],
+    ['contact-message', '']
+  ]) {
+    await setContactField(id, invalid);
+    await until(async () => (await sendDisabled()) && (invalid === '' || await invalidField(id)), id + ' invalid blocks Send');
+    await setContactField(id, validValues[id]);
+    await until(async () => !(await sendDisabled()), id + ' valid value restores Send');
+  }
+  for (const id of requiredIds) {
+    await setContactField(id, '');
+    await until(sendDisabled, id + ' blank blocks Send');
+    await setContactField(id, validValues[id]);
+    await until(async () => !(await sendDisabled()), id + ' restored');
+  }
+  console.log('PASS portfolio-to-contact navigation, hydration and required contact form browser validation');
 
   // Keep this shorter lifecycle regression in CI; extended lab tests run 20 cycles.
   const evaluate = async (expression) => {
