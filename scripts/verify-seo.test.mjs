@@ -209,7 +209,7 @@ test('Homepage contains original sections and safe, disabled form before hydrati
     const input = controls.find(control => control.includes('id="' + id + '"'));
     assert.ok(input, 'Missing phone control: ' + id);
     assert.match(input, /\btype="tel"/);
-    assert.doesNotMatch(input, /\brequired(?:=""|\s|>)/);
+    assert.match(input, /\brequired(?:=""|\s|>)/);
   }
   assert.ok(form.includes('value="Flutter App Development"'));
   assert.ok(form.includes('id="contact-form"'));

@@ -1,3 +1,4 @@
+import { validateEnquiry } from '../lib/enquiryValidation';
 import { recordLead, recordContactClick } from '../lib/analytics';
 import { useState, Suspense, useEffect, useRef, lazy } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -98,6 +99,13 @@ const ContactSection = () => {
   const [isSending, setIsSending] = useState(false);
   const [statusMessage, setStatusMessage] = useState({ type: '', text: '' });
 
+  const [touched, setTouched] = useState({});
+  const validation = validateEnquiry(formData);
+  const markTouched = (e) => setTouched(current => ({ ...current, [e.target.name]: true }));
+  const fieldError = (name) => (touched[name] || formData[name]) ? validation.errors[name] : undefined;
+  const errorText = (name) => fieldError(name) ? <p id={'contact-error-' + name} className="text-xs text-rose-300" role="status">{fieldError(name)}</p> : null;
+  const errorProps = (name) => ({ onBlur: markTouched, 'aria-invalid': Boolean(fieldError(name)), 'aria-describedby': fieldError(name) ? 'contact-error-' + name : undefined });
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((current) => ({ ...current, [name]: value }));
@@ -108,25 +116,10 @@ const ContactSection = () => {
     e.preventDefault();
     if (!formReady || isSending) return;
 
-    const name = formData.name.trim();
-    const email = formData.email.trim();
-    const message = formData.message.trim();
-    const rawPhone = formData.phone.trim();
-    const countryCode = formData.countryCode.trim();
-    const phoneDigits = rawPhone.replace(/[^0-9]/g, '');
-
-    if (!name || !email || !message) {
-      setStatusMessage({ type: 'error', text: 'Please fill in all required fields.' });
-      return;
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setStatusMessage({ type: 'error', text: 'Please enter a valid email address.' });
-      return;
-    }
-
-    if (rawPhone && (!/^\+[1-9]\d{0,2}$/.test(countryCode) || !/^[0-9 ()-]+$/.test(rawPhone) || phoneDigits.length < 5 || countryCode.length - 1 + phoneDigits.length < 7 || countryCode.length - 1 + phoneDigits.length > 15)) {
-      setStatusMessage({ type: 'error', text: 'Please enter a country calling code and a valid-format phone number, or leave the phone number blank.' });
+    const { valid, name, email, message, mobileNumber } = validateEnquiry(formData);
+    if (!valid) {
+      setTouched({ name: true, email: true, countryCode: true, phone: true, service: true, message: true });
+      setStatusMessage({ type: 'error', text: 'Please correct the highlighted fields.' });
       return;
     }
 
@@ -140,9 +133,11 @@ const ContactSection = () => {
     const templateParams = {
       from_name: name,
       from_email: email,
-      selected_service: formData.service || 'General Inquiry',
-      // Use the existing message variable so the current EmailJS template can include the optional number.
-      message: rawPhone ? 'Mobile number: ' + countryCode + phoneDigits + '\n\n' + message : message
+      selected_service: formData.service,
+      mobile_number: mobileNumber,
+      project_message: message,
+      // Retain the legacy message until the EmailJS template migration is verified.
+      message: 'Mobile number: ' + mobileNumber + '\n\n' + message
     };
 
     try {
@@ -156,6 +151,7 @@ const ContactSection = () => {
         text: 'Thank you! Your message was submitted. We will get back to you soon.'
       });
       setFormData({ name: '', email: '', countryCode: '+91', phone: '', service: '', message: '' });
+      setTouched({});
     } catch (error) {
       // Preserve the provider error for diagnosis; do not log the visitor's message.
       const errorCode = Number.isInteger(error?.status) ? error.status : null;
@@ -234,6 +230,7 @@ const ContactSection = () => {
                   id="contact-name"
                   type="text" 
                   name="name"
+                  {...errorProps('name')}
                   autoComplete="name"
                   maxLength={120}
                   value={formData.name}
@@ -243,6 +240,7 @@ const ContactSection = () => {
                   className="w-full bg-slate-900/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all placeholder-gray-600" 
                   required
                 />
+                {errorText('name')}
               </div>
               <div className="space-y-2">
                 <label htmlFor="contact-email" className="text-sm font-medium text-gray-400">Email Address *</label>
@@ -250,6 +248,7 @@ const ContactSection = () => {
                   id="contact-email"
                   type="email" 
                   name="email"
+                  {...errorProps('email')}
                   autoComplete="email"
                   maxLength={254}
                   value={formData.email}
@@ -259,29 +258,34 @@ const ContactSection = () => {
                   className="w-full bg-slate-900/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all placeholder-gray-600" 
                   required
                 />
+                {errorText('email')}
               </div>
             </div>
             
             <fieldset className="space-y-2 min-w-0">
-              <legend className="text-sm font-medium text-gray-400">Mobile Number (optional)</legend>
+              <legend className="text-sm font-medium text-gray-400">Mobile Number *</legend>
               <div className="flex gap-2">
                 <div className="w-24 shrink-0 space-y-1">
                   <label htmlFor="contact-country-code" className="text-xs text-gray-400">Country code</label>
-                  <input id="contact-country-code" name="countryCode" type="tel" inputMode="tel" autoComplete="tel-country-code" maxLength={4} value={formData.countryCode} onChange={handleChange} disabled={!formReady} placeholder="+91" className="w-full bg-slate-900/50 border border-white/10 rounded-xl px-3 py-3 text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400" />
+                  <input id="contact-country-code" name="countryCode" {...errorProps('countryCode')} required type="tel" inputMode="tel" autoComplete="tel-country-code" maxLength={4} value={formData.countryCode} onChange={handleChange} disabled={!formReady} placeholder="+91" className="w-full bg-slate-900/50 border border-white/10 rounded-xl px-3 py-3 text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400" />
                 </div>
                 <div className="flex-1 min-w-0 space-y-1">
                   <label htmlFor="contact-phone" className="text-xs text-gray-400">Phone number</label>
-                  <input id="contact-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={24} value={formData.phone} onChange={handleChange} disabled={!formReady} placeholder="98765 43210" aria-describedby="contact-phone-help" className="w-full bg-slate-900/50 border border-white/10 rounded-xl px-3 py-3 text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all placeholder-gray-600" />
+                  <input id="contact-phone" name="phone" {...errorProps('phone')} required type="tel" inputMode="tel" autoComplete="tel-national" maxLength={24} value={formData.phone} onChange={handleChange} disabled={!formReady} placeholder="98765 43210" aria-describedby={fieldError('phone') ? 'contact-phone-help contact-error-phone' : 'contact-phone-help'} className="w-full bg-slate-900/50 border border-white/10 rounded-xl px-3 py-3 text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all placeholder-gray-600" />
                 </div>
               </div>
-              <p id="contact-phone-help" className="text-xs text-gray-400">Include the country calling code if you would like us to contact you by phone.</p>
+              {errorText('countryCode')}
+              {errorText('phone')}
+              <p id="contact-phone-help" className="text-xs text-gray-400">Enter your mobile number with the correct country calling code.</p>
             </fieldset>
 
             <div className="space-y-2">
-              <label htmlFor="contact-service" className="text-sm font-medium text-gray-400">What are you looking for?</label>
+              <label htmlFor="contact-service" className="text-sm font-medium text-gray-400">What are you looking for? *</label>
               <select 
                 id="contact-service"
                 name="service"
+                  {...errorProps('service')}
+                  required
                 value={formData.service}
                 onChange={handleChange}
                   disabled={!formReady}
@@ -294,6 +298,7 @@ const ContactSection = () => {
                 <option value="3D Assets / UI Design" className="bg-slate-900">3D Assets / UI Design</option>
                 <option value="Other Inquiry" className="bg-slate-900">Other</option>
               </select>
+              {errorText('service')}
             </div>
 
             <div className="space-y-2">
@@ -301,6 +306,7 @@ const ContactSection = () => {
               <textarea 
                 id="contact-message"
                 name="message"
+                  {...errorProps('message')}
                 maxLength={4000}
                 value={formData.message}
                 onChange={handleChange}
@@ -310,9 +316,10 @@ const ContactSection = () => {
                 className="w-full bg-slate-900/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all placeholder-gray-600 resize-none"
                 required
               ></textarea>
+              {errorText('message')}
             </div>
 
-            <p className="text-sm text-gray-300 leading-relaxed">We use the information you submit, including your optional mobile number, to respond to your enquiry through EmailJS and our business email. Please do not include sensitive information, proprietary source code, APKs, firmware, schematics or trade secrets before an NDA or confidentiality arrangement and secure transfer method are agreed. See our <Link to="/privacy" className="text-cyan-300 underline underline-offset-4">Privacy Policy</Link>.</p>
+            <p className="text-sm text-gray-300 leading-relaxed">We use the information you submit, including your mobile number, to respond to your enquiry through EmailJS and our business email. Please do not include sensitive information, proprietary source code, APKs, firmware, schematics or trade secrets before an NDA or confidentiality arrangement and secure transfer method are agreed. See our <Link to="/privacy" className="text-cyan-300 underline underline-offset-4">Privacy Policy</Link>.</p>
 
             {statusMessage.text && (
               <div role={statusMessage.type === 'error' ? 'alert' : 'status'} aria-live={statusMessage.type === 'error' ? 'assertive' : 'polite'} className={`p-4 rounded-xl text-sm font-semibold transition-all ${
@@ -322,9 +329,10 @@ const ContactSection = () => {
               </div>
             )}
 
+            {!validation.valid && <p className="text-sm text-gray-300">Complete all required fields with valid information to enable Send Message.</p>}
             <button 
               type="submit" 
-              disabled={!formReady || isSending}
+              disabled={!formReady || isSending || !validation.valid}
               aria-busy={isSending}
               className={`w-full bg-cyan-500 hover:bg-cyan-400 disabled:bg-cyan-800 text-slate-900 px-8 py-3.5 rounded-xl font-bold transition-all shadow-[0_0_20px_rgba(6,182,212,0.3)] mt-2 flex justify-center items-center gap-2`}
             >
